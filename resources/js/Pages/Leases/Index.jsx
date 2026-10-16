@@ -1,0 +1,94 @@
+import { Link } from '@inertiajs/react';
+import Empty from '../../Components/Empty';
+import ListTable from '../../Components/ListTable';
+import Money from '../../Components/Money';
+import Pager from '../../Components/Pager';
+import PropertySelect from '../../Components/PropertySelect';
+import AppLayout from '../../Layouts/AppLayout';
+import { formatDate } from '../../lib/format';
+import { useListFilters } from '../../lib/listFilter';
+import { btn, btnOutline, input } from '../../lib/ui';
+
+export default function Index({ leases, filters, properties = [] }) {
+    const [values, update] = useListFilters('/leases', {
+        q: filters.q || '',
+        property: filters.property || '',
+    });
+
+    return (
+        <AppLayout title="العقود">
+            <div className="mb-3 flex flex-wrap items-center gap-2">
+                <div className="min-w-0 flex-1">
+                    <input
+                        value={values.q}
+                        onChange={(event) => update({ q: event.target.value }, true)}
+                        placeholder="ابحث بالمستأجر أو الوحدة"
+                        className={input}
+                    />
+                </div>
+                <div className="w-full sm:w-72">
+                    <PropertySelect
+                        properties={properties}
+                        value={values.property}
+                        onChange={(id) => update({ property: id })}
+                        emptyLabel="كل العقارات"
+                        placeholder="كل العقارات"
+                        searchPlaceholder="ابحث عن عقار"
+                    />
+                </div>
+                <Link href="/leases/import" className={btn}>
+                    رفع عقد PDF
+                </Link>
+                <Link href="/leases/create" className={btnOutline}>
+                    عقد جديد
+                </Link>
+            </div>
+            {leases.data.length === 0 ? (
+                <Empty title="لا عقود" body="العقد سنوي، والتحصيل حسب عدد الدفعات في يوم الاستحقاق." />
+            ) : (
+                <ListTable
+                    minWidth="1080px"
+                    columns={['المستأجر', 'العقار', 'الوحدة', 'من', 'إلى', 'الاستحقاق', 'القسط', 'الحالة', '']}
+                    rows={leases.data.map((lease) => {
+                        const actions = (
+                            <>
+                                <Link href={`/leases/${lease.id}/edit`} className={btn}>
+                                    تعديل
+                                </Link>
+                                <Link href={`/leases/${lease.id}`} className={btnOutline}>
+                                    التفاصيل
+                                </Link>
+                            </>
+                        );
+
+                        return {
+                            id: lease.id,
+                            primary: lease.tenant,
+                            secondary: `${lease.property} — ${lease.unit}`,
+                            details: [
+                                { label: 'من', value: formatDate(lease.start_date) },
+                                { label: 'إلى', value: formatDate(lease.end_date) },
+                                { label: 'الاستحقاق', value: `يوم ${lease.due_day}` },
+                                { label: 'القسط', value: <Money value={lease.monthly_rent} /> },
+                                { label: 'الحالة', value: lease.status_label },
+                            ],
+                            actions,
+                            cells: [
+                                <span className="font-semibold">{lease.tenant}</span>,
+                                lease.property,
+                                lease.unit,
+                                formatDate(lease.start_date),
+                                formatDate(lease.end_date),
+                                `يوم ${lease.due_day}`,
+                                <span className="font-semibold"><Money value={lease.monthly_rent} /></span>,
+                                lease.status_label,
+                                <div className="inline-flex flex-nowrap items-center gap-2">{actions}</div>,
+                            ],
+                        };
+                    })}
+                />
+            )}
+            <Pager page={leases} />
+        </AppLayout>
+    );
+}

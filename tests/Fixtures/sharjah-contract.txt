@@ -1,0 +1,276 @@
+(*)Any erasure, alteration, or deletion shall render this contract null and void. 	This contract is electronically generated and can be authenticated by scanning the QR 
+code above. 
+Contract Date: 2026-03-24 
+Contract Number: 202600006800386 
+Receipt Number: 24701240326994638 
+ لاﻄﺑ ﻰﻟإ يدﺆﻳ فﺬﺣ وأ ﻞﻳﺪﻌﺗ وأ ﻂﺸﻛ يأ
+ (*)
+ ﺔﺑﺎﺠﺘﺳلاا ﺰﻣر ﺢﺴﻣ للاﺧ ﻦﻣ ﻪﺘﺤﺻ ﻦﻣ ﻖﻘﺤﺘﻟا ﻦﻜﻤﻳو ،ﺎ	ًﻴﻧوﺮﺘﻜﻟإ ﺪﻘﻌﻟا اﺬﻫ راﺪﺻإ ﻢﺗ
+.هلاﻋأ ﺔﻌﻳﺮﺴﻟا   
+2026-03-24:ﺪﻘﻌﻟا ﺦﻳرﺎﺗ  
+202600006800386:ﺪﻘﻌﻟا ﻢﻗر  
+24701240326994638:لﺎﺼﻳلإا ﻢﻗر    
+
+Contract DetailsLessor Details
+ 
+ﺪﻘﻌﻟا تﺎﻧﺎﻴﺑ Contract No. 	202600006800386 ﺪﻘﻌﻟا ﻢﻗر Issue Date 	24-03-2026 راﺪﺻلإا ﺦﻳرﺎﺗ Start Date 	25-03-2026 ﺔﻳاﺪﺒﻟا ﺦﻳرﺎﺗ End Date 	24-03-2027 ﺔﻳﺎﻬﻨﻟا ﺦﻳرﺎﺗ Rent Duration one year ةﺪﺣاو ﺔﻨﺳ ﺪﻘﻌﻟا ةﺪﻣ Contract Category New Contract ﺪﻳﺪﺟ ﺪﻘﻋ ﺪﻘﻌﻟا ﻒﻴﻨﺼﺗ Grace Period 	30 days حﺎﻤﺴﻟا ةﺮﺘﻓ Total Rent Amount 	27500 ﻲﻟﺎﻤﺟلاا رﺎﺠﻳلاا ﺔﻤﻴﻗ Annual Rent 	30000 يﻮﻨﺴﻟا رﺎﺠﻳلاا Multiple Rent Amount yes yes ةدﺪﻌﺘﻣ ﺔﻳرﺎﺠﻳا ﻢﻴﻗ Residence Type Family ﻲﻠﺋﺎﻋ  ﺪﻘﻌﻟا ﺔﺌﻓ Payment Method Cash اﺪﻘﻧ داﺪﺴﻟا ﺔﻘﻳﺮﻃ No. of Payments 	1 تﺎﻌﻓﺪﻟا دﺪﻋ No. of Occupants 	1 ﻦﻴﻨﻃﺎﻘﻟا دﺪﻋ 
+ 
+ 
+ﺮﺟﺆﻤﻟا ﻞﻴﺻﺎﻔﺗ Name 
+YAAQOUB AHMED HASAN GHAREEB 
+ALHOSANI 
+ﻰﻨﺳﻮﺤﻟا ﺐﻳﺮﻏ ﻦﺴﺣ ﺪﻤﺣا بﻮﻘﻌﻳ ﻢﺳلاا 
+EID No. \ 
+No. 
+784194469504271 
+ \ ﺔﻴﺗارﺎﻣلإا ﺔﻳﻮﻬﻟا ﻢﻗر 
+ﻪﻳرﺎﺠﺘﻟا ﺔﺼﺧﺮﻟا ﻢﻗر 
+Unified No. 	- ﺪﺣﻮﻤﻟا ﻢﻗﺮﻟا Nationality United Arab Emirates ةﺪﺤﺘﻤﻟا ﺔﻴﺑﺮﻌﻟا تارﺎﻣلاا ﺔﻴﺴﻨﺠﻟا Mobile No. 	0503140273 كﺮﺤﺘﻤﻟا ﻒﺗﺎﻬﻟا Email 	Yaaqoub_4011@hotmail.com ﻲﻧوﺮﺘﻜﻟلاا ﺪﻳﺮﺒﻟا No. of Lessors 	1 ﻦﻳﺮﺟﺆﻤﻟا دﺪﻋ
+
+(*)Any erasure, alteration, or deletion shall render this contract null and void. 	This contract is electronically generated and can be authenticated by scanning the QR 
+code above. 
+Contract Date: 2026-03-24 
+Contract Number: 202600006800386 
+Receipt Number: 24701240326994638 
+ لاﻄﺑ ﻰﻟإ يدﺆﻳ فﺬﺣ وأ ﻞﻳﺪﻌﺗ وأ ﻂﺸﻛ يأ
+ (*)
+ ﺔﺑﺎﺠﺘﺳلاا ﺰﻣر ﺢﺴﻣ للاﺧ ﻦﻣ ﻪﺘﺤﺻ ﻦﻣ ﻖﻘﺤﺘﻟا ﻦﻜﻤﻳو ،ﺎ	ًﻴﻧوﺮﺘﻜﻟإ ﺪﻘﻌﻟا اﺬﻫ راﺪﺻإ ﻢﺗ
+.هلاﻋأ ﺔﻌﻳﺮﺴﻟا   
+2026-03-24:ﺪﻘﻌﻟا ﺦﻳرﺎﺗ  
+202600006800386:ﺪﻘﻌﻟا ﻢﻗر  
+24701240326994638:لﺎﺼﻳلإا ﻢﻗر    
+
+Tenant DetailsProperty DetailsUnit Details
+ 
+ﺮﺟﺄﺘﺴﻤﻟا ﻞﻴﺻﺎﻔﺗ Name 
+DINESH ROOPCHAND JAISWAL 
+ROOPCHAND JAISWAL 
+ ﺪﻧﺎﺸﺑور لاﻮﺴﻳﺎﺟ ﺪﻧﺎﺸﺑور ﺶﻴﻨﻳد
+لاﻮﺴﻳﺎﺟ 
+ﻢﺳلاا 
+EID No. \ 
+No. 
+784198921709907 
+ \ ﺔﻴﺗارﺎﻣلإا ﺔﻳﻮﻬﻟا ﻢﻗر 
+ﻪﻳرﺎﺠﺘﻟا ﺔﺼﺧﺮﻟا ﻢﻗر 
+Unified No. 	223566473 ﺪﺣﻮﻤﻟا ﻢﻗﺮﻟا Nationality India ﺪﻨﻬﻟا ﺔﻴﺴﻨﺠﻟا Mobile No. 	971501788719 كﺮﺤﺘﻤﻟا ﻒﺗﺎﻬﻟا Email 	dinesh@gmail.com ﻲﻧوﺮﺘﻜﻟلاا ﺪﻳﺮﺒﻟا 
+ 
+ 
+رﺎﻘﻌﻟا ﻞﻴﺻﺎﻔﺗ Municipality Khorfakan Municipality نﺎﻜﻓرﻮﺧ ﺔﻨﻳﺪﻣ ﺔﻳﺪﻠﺑ ﺔﻳﺪﻠﺒﻟا City KHOR FAKKAN 	نﺎﻜﻓرﻮﺧ ﺔﻨﻳﺪﻤﻟا Suburb AL KHALDIA 	ﺔﻳﺪﻟﺎﺨﻟا ﺔﻴﺣﺎﻀﻟا Area HAY AL SHARG 	قﺮﺸﻟا ﻲﺣ ﺔﻘﻄﻨﻤﻟا Title Deed No. 	8659 ﺪﻨﺴﻟا ﻢﻗر Title Deed Date 	12-03-2026 ﺪﻨﺴﻟا ﺦﻳرﺎﺗ Government No. 	463 ﻲﻣﻮﻜﺤﻟا ﻢﻗﺮﻟا Property Type Unit 	ةﺪﺣو رﺎﻘﻌﻟا عﻮﻧ Property No. 	102 رﺎﻘﻌﻟا ﻢﻗر 
+ 
+ 
+ةﺪﺣﻮﻟا ﻞﻴﺻﺎﻔﺗ Unit No. 	102 ةﺪﺣﻮﻟا ﻢﻗر Unit Type Apartment 	ﺔﻘﺷ ةﺪﺣﻮﻟا عﻮﻧ Area (Square Meter) 	75.0 (ﻊﺑﺮﻣ ﺮﺘﻣ ) ﺔﺣﺎﺴﻤﻟا   No. of Rooms 	3 فﺮﻐﻟا دﺪﻋ Sewa Premise No. 	261190094 اﻮﻴﺳ رﺎﻘﻋ فﺮﻌﻣ Fewa Premise No.  اﻮﻴﻓ رﺎﻘﻋ فﺮﻌﻣ
+
+(*)Any erasure, alteration, or deletion shall render this contract null and void. 	This contract is electronically generated and can be authenticated by scanning the QR 
+code above. 
+Contract Date: 2026-03-24 
+Contract Number: 202600006800386 
+Receipt Number: 24701240326994638 
+ لاﻄﺑ ﻰﻟإ يدﺆﻳ فﺬﺣ وأ ﻞﻳﺪﻌﺗ وأ ﻂﺸﻛ يأ
+ (*)
+ ﺔﺑﺎﺠﺘﺳلاا ﺰﻣر ﺢﺴﻣ للاﺧ ﻦﻣ ﻪﺘﺤﺻ ﻦﻣ ﻖﻘﺤﺘﻟا ﻦﻜﻤﻳو ،ﺎ	ًﻴﻧوﺮﺘﻜﻟإ ﺪﻘﻌﻟا اﺬﻫ راﺪﺻإ ﻢﺗ
+.هلاﻋأ ﺔﻌﻳﺮﺴﻟا   
+2026-03-24:ﺪﻘﻌﻟا ﺦﻳرﺎﺗ  
+202600006800386:ﺪﻘﻌﻟا ﻢﻗر  
+24701240326994638:لﺎﺼﻳلإا ﻢﻗر    
+
+Special Conditions
+ 
+ 
+ﺔﺻﺎﺨﻟا طوﺮﺸﻟا - Contract and renewal fees are the tenant's responsibility. 
+- Electricity and water are the tenant's responsibility. 
+-  Maintenance is the tenant's responsibility. 
+- The tenant must issue a clearance certificate upon contract 
+expiry and non-renewal. 
+- The contract will be canceled if payments are delayed and the 
+tenant is not present. 
+.ﺮﺟﺄﺘﺴﻤﻟا ﻰﻠﻋ هﺪﻳﺪﺠﺗو ﺪﻘﻌﻟا مﻮﺳر - 
+.ﺮﺟﺄﺘﺴﻤﻟا ﻰﻠﻋ ءﺎﻤﻟاو ءﺎﺑﺮﻬﻜﻟا - 
+.ﺮﺟﺄﺘﺴﻤﻟا ﺔﻴﻟوﺆﺴﻣ ﺔﻧﺎﻴﺼﻟا - 
+.هﺪﻳﺪﺠﺗ مﺪﻋو ﺪﻘﻌﻟا ءﺎﻬﺘﻧا ﺪﻨﻋ ﺔﻣذ ةءاﺮﺑ رﺪﺼﻳ ﺮﺟﺄﺘﺴﻤﻟا - 
+ﺮﺟﺄﺘﺴﻤﻟا رﻮﻀﺣ نود تﺎﻌﻓﺪﻟا فﺮﺻ ﺮﺧﺄﺗ ﺪﻨﻋ ﺪﻘﻌﻟا ﻰﻐﻠﻳ - 
+The Parties to this contract acknowledge that all special 
+conditions stipulated herein do not contravene the 
+provisions of Law No. (5) of 2024 concerning the Leasing of 
+Real Estate in the Emirate of Sharjah and its Executive 
+Regulations. 
+ ﻊﻣ ضرﺎﻌﺘﺗ لا ﻪﻴﻓ ةدراﻮﻟا ﺔﺻﺎﺨﻟا طوﺮﺸﻟا ﻊﻴﻤﺟ نﺄﺑ ﺪﻘﻌﻟا اﺬﻫ فاﺮﻃأ ﺮﻘﻳ
+ ﺔﻗرﺎﺸﻟا ةرﺎﻣإ ﻲﻓ تارﺎﻘﻌﻟا ﺮﻴﺟﺄﺗ نﺄﺸﺑ 2024 ﺔﻨﺴﻟ (5) ﻢﻗر نﻮﻧﺎﻘﻟا مﺎﻜﺣأ
+ﺔﻳﺬﻴﻔﻨﺘﻟا ﻪﺘﺤﺋلاو
+
+(*)Any erasure, alteration, or deletion shall render this contract null and void. 	This contract is electronically generated and can be authenticated by scanning the QR 
+code above. 
+Contract Date: 2026-03-24 
+Contract Number: 202600006800386 
+Receipt Number: 24701240326994638 
+ لاﻄﺑ ﻰﻟإ يدﺆﻳ فﺬﺣ وأ ﻞﻳﺪﻌﺗ وأ ﻂﺸﻛ يأ
+ (*)
+ ﺔﺑﺎﺠﺘﺳلاا ﺰﻣر ﺢﺴﻣ للاﺧ ﻦﻣ ﻪﺘﺤﺻ ﻦﻣ ﻖﻘﺤﺘﻟا ﻦﻜﻤﻳو ،ﺎ	ًﻴﻧوﺮﺘﻜﻟإ ﺪﻘﻌﻟا اﺬﻫ راﺪﺻإ ﻢﺗ
+.هلاﻋأ ﺔﻌﻳﺮﺴﻟا   
+2026-03-24:ﺪﻘﻌﻟا ﺦﻳرﺎﺗ  
+202600006800386:ﺪﻘﻌﻟا ﻢﻗر  
+24701240326994638:لﺎﺼﻳلإا ﻢﻗر    
+
+General Conditions
+ 
+ﺔﻣﺎﻌﻟا طوﺮﺸﻟا 
+Both contracting parties acknowledge and agree that they have 
+reviewed and accepted the provisions of Law No. (5) of 2024 
+concerning the leasing of real estate in the Emirate of Sharjah, 
+along with its executive regulations No. (43) of 2024 and all 
+implementing resolutions issued thereunder. 
+ (5) ﻢﻗر نﻮﻧﺎﻘﻟا مﺎﻜﺣأ ﻰﻠﻋ ًﺎﻘﻓاوو ﺎﻌﻠﻃا ﺪﻗ ﺎﻤﻬﻧﺄﺑ ﺪﻘﻌﻟا ﺎﻓﺮﻃ ﺮﻘﻳ
+ ﻪﺘﺤﺋلاو ،ﺔﻗرﺎﺸﻟا ةرﺎﻣإ ﻲﻓ تارﺎﻘﻌﻟا ﺮﻴﺟﺄﺗ نﺄﺸﺑ 2024 ﺔﻨﺴﻟ
+ .ﻪﻟ ًاﺬﻴﻔﻨﺗ ةردﺎﺼﻟا تاراﺮﻘﻟا ﺔﻓﺎﻛو 2024 ﺔﻨﺴﻟ (43) ﻢﻗر ﺔﻳﺬﻴﻔﻨﺘﻟا
+The lease agreement must be duly attested within a period not 
+exceeding fifteen (15) days from the date of its execution, in 
+accordance with the provisions of Article (4) of Law No. (5) of 
+2024 referenced above. 
+ ًﺎﻣﻮﻳ (15) ﺮﺸﻋ ﺔﺴﻤﺧ زوﺎﺠﺘﺗ لا ةﺪﻣ للاﺧ رﺎﺠﻳلإا ﺪﻘﻋ ﻖﻳﺪﺼﺗ ﺐﺠﻳ
+ (5) ﻢﻗر نﻮﻧﺎﻘﻟا ﻦﻣ (4) ةدﺎﻤﻟا مﺎﻜﺣلأ 	ًﺎﻘﻓو ﻚﻟذو ،هﺮﻳﺮﺤﺗ ﺦﻳرﺎﺗ ﻦﻣ
+ .هلاﻋأ ﻪﻴﻟإ رﺎﺸﻤﻟا 2024 ﺔﻨﺴﻟ
+Both contracting parties are required to notify the Municipality 
+of any amendments to their contact information, particularly 
+their phone number or email address. 
+ 
+ تﺎﻣﻮﻠﻌﻣ ﻰﻠﻋ أﺮﻄﻳ ﻞﻳﺪﻌﺗ يﺄﺑ ﺔﻳﺪﻠﺒﻟا غلاﺑﺈﺑ ﺪﻘﻌﻟا ﺎﻓﺮﻃ مﺰﺘﻠﻳ
+ .ﻲﻧوﺮﺘﻜﻟلإا ﺪﻳﺮﺒﻟا وأ ﻒﺗﺎﻬﻟا ﻢﻗر ﺎﻤﻴﺳ لا ،ﺎﻤﻬﺑ ﺔﺻﺎﺨﻟا لﺎﺼﺗلاا
+The Municipality shall collect all applicable fees and penalties 
+due upon the attestation of the lease agreement. 
+ 
+ ﺪﻨﻋ ﺔﻘﺤﺘﺴﻤﻟا تﺎﻣاﺮﻐﻟاو مﻮﺳﺮﻟا ﺔﻓﺎﻛ ءﺎﻔﻴﺘﺳا ﺔﻳﺪﻠﺒﻟا ﻰﻟﻮﺘﺗ
+ .رﺎﺠﻳلإا ﺪﻘﻋ ﻖﻳﺪﺼﺗ
+The landlord shall be responsible for attesting the lease 
+agreement or any renewal thereof for its full duration and for 
+settling the applicable fees with the Municipality or the 
+competent authorities. The attestation must be completed 
+within fifteen (15) days from the date of execution of the 
+contract. 
+ داﺪﺳو ،ﻪﺗﺪﻣ لاﻮﻃ ﻪﻟ ﺪﻳﺪﺠﺗ يأ وأ رﺎﺠﻳلإا ﺪﻘﻋ ﻖﻳﺪﺼﺘﺑ ﺮﺟﺆﻤﻟا مﺰﺘﻠﻳ
+ مﺎﻤﺗإ ﺐﺠﻳو .ﻚﻟﺬﺑ ﺔﺼﺘﺨﻤﻟا تﺎﻬﺠﻟا وأ ﺔﻳﺪﻠﺒﻠﻟ ﺔﻘﺤﺘﺴﻤﻟا مﻮﺳﺮﻟا
+ .ﺪﻘﻌﻟا ﺮﻳﺮﺤﺗ ﺦﻳرﺎﺗ ﻦﻣ ﺎًﻣﻮﻳ (15) ﺮﺸﻋ ﺔﺴﻤﺧ للاﺧ ﻖﻳﺪﺼﺘﻟا تاءاﺮﺟإ
+In the event that the landlord fails to attest the contract with 
+the Municipality or the designated authorities, an 
+administrative penalty shall be imposed, amounting to twice 
+the attestation fee, in addition to the applicable attestation 
+fees. 
+ تﺎﻬﺠﻟا وأ ﺔﻳﺪﻠﺒﻟا ىﺪﻟ ﺪﻘﻌﻟا ﻖﻳﺪﺼﺗ ﺐﺟاﻮﺑ ﺮﺟﺆﻤﻟا للاﺧإ لﺎﺣ ﻲﻓ
+ مﻮﺳر ﺔﻤﻴﻗ ﻒﻌﺿ لدﺎﻌﺗ ﺔﻳرادإ ﺔﻣاﺮﻏ ﻞﻤﺤﺘﻳ ﻪﻧﺈﻓ ،ﻚﻟﺬﺑ ﺔﻟﻮﺨﻤﻟا
+ .ﺔﻘﺤﺘﺴﻤﻟا مﻮﺳﺮﻟا ﻰﻟإ ﺔﻓﺎﺿلإﺎﺑ ،ﻖﻳﺪﺼﺘﻟا
+The tenant shall occupy the leased premises in accordance with 
+the terms agreed upon in the contract, for the intended 
+purpose, or in line with prevailing customs and practices. 
+ ﻦﻴﺑ مﺮﺒﻤﻟا قﺎﻔﺗلاﻟ ًﺎﻘﻓو ةﺮﺟﺆﻤﻟا ﻦﻴﻌﻟا لﺎﻐﺷإ ﺮﺟﺄﺘﺴﻤﻟا ﻰﻠﻋ ﻦﻴﻌﺘﻳ
+ ﻪﻴﻠﻋ ىﺮﺟ ﺎﻤﻟ ﺎًﻘﻓو وأ ﻪﻟ ةﺪﻌﻤﻟا ضﺮﻐﻟا ﻊﻣ ﻰﺷﺎﻤﺘﻳ ﺎﻤﺑو ،ﻦﻴﻓﺮﻄﻟا
+ .ﺪﺋﺎﺴﻟا فﺮﻌﻟا
+The tenant may not assign the lease or sublease the property 
+unless they are a legal entity licensed by the Department of 
+Economic Development in the Emirate, and only with prior 
+written approval from the landlord, subject to payment of the 
+prescribed fees. 
+ 
+ نﺎﻛ اذإ لاإ ﻦﻃﺎﺒﻟا ﻦﻣ ﺮﻴﺟﺄﺘﻟا وأ رﺎﺠﻳلإا ﻦﻋ لزﺎﻨﺘﻟا ﺮﺟﺄﺘﺴﻤﻠﻟ زﻮﺠﻳ لا
+ ﻲﻓ ﺔﻳدﺎﺼﺘﻗلاا ﺔﻴﻤﻨﺘﻟا ةﺮﺋاد ﻞﺒﻗ ﻦﻣ ﻚﻟﺬﺑ ﻪﻟ ًﺎﺼﺧﺮﻣ ًﺎﻳرﺎﺒﺘﻋا ًﺎﺼﺨﺷ
+ داﺪﺴﺑ ماﺰﺘﻟلاا ﻊﻣ ،ﺮﺟﺆﻤﻟا ﻦﻣ ﻖﺒﺴﻣ ﻲﻄﺧ نذإ ﺐﺟﻮﻤﺑو ،ةرﺎﻣلإا
+ .ةرﺮﻘﻤﻟا مﻮﺳﺮﻟا
+The tenant shall not suffer any prejudice due to the transfer of 
+ownership of the leased property to a new owner, regardless of 
+the manner or reason for such transfer. 
+ 
+ ﻦﻴﻌﻟا ﺔﻴﻜﻠﻣ لﺎﻘﺘﻧا ﺔﺠﻴﺘﻧ ﺮﺟﺄﺘﺴﻤﻟﺎﺑ رﺮﺿ يأ ﻖﺤﻠﻳ نأ زﻮﺠﻳ لا
+ لﺎﻘﺘﻧا ﺐﺒﺳ وأ ﺔﻘﻳﺮﻃ ﻦﻋ ﺮﻈﻨﻟا ﺾﻐﺑ ،ﺪﻳﺪﺟ ﻚﻟﺎﻣ ﻰﻟإ ةﺮﺟﺆﻤﻟا
+ .ﺔﻴﻜﻠﻤﻟا
+
+(*)Any erasure, alteration, or deletion shall render this contract null and void. 	This contract is electronically generated and can be authenticated by scanning the QR 
+code above. 
+Contract Date: 2026-03-24 
+Contract Number: 202600006800386 
+Receipt Number: 24701240326994638 
+ لاﻄﺑ ﻰﻟإ يدﺆﻳ فﺬﺣ وأ ﻞﻳﺪﻌﺗ وأ ﻂﺸﻛ يأ
+ (*)
+ ﺔﺑﺎﺠﺘﺳلاا ﺰﻣر ﺢﺴﻣ للاﺧ ﻦﻣ ﻪﺘﺤﺻ ﻦﻣ ﻖﻘﺤﺘﻟا ﻦﻜﻤﻳو ،ﺎ	ًﻴﻧوﺮﺘﻜﻟإ ﺪﻘﻌﻟا اﺬﻫ راﺪﺻإ ﻢﺗ
+.هلاﻋأ ﺔﻌﻳﺮﺴﻟا   
+2026-03-24:ﺪﻘﻌﻟا ﺦﻳرﺎﺗ  
+202600006800386:ﺪﻘﻌﻟا ﻢﻗر  
+24701240326994638:لﺎﺼﻳلإا ﻢﻗر    
+
+The tenant shall be liable for the payment of all electricity, 
+water, and gas bills incurred as a result of occupying the leased 
+premises, unless otherwise agreed in writing. 
+ 
+ ﻦﻋ ﺔﺌﺷﺎﻨﻟا ﺔﻴﻟﺎﻤﻟا تﺎﻘﺤﺘﺴﻤﻟا ﺔﻓﺎﻛ داﺪﺴﺑ ًﺎﻣﺰﻠﻣ ﺮﺟﺄﺘﺴﻤﻟا نﻮﻜﻳ
+ ﻦﻴﻌﻠﻟ ﻪﻟﺎﻐﺷﺈﺑ ﻖﻠﻌﺘﻳ ﺎﻤﻴﻓ زﺎﻐﻟاو ءﺎﻤﻟاو ءﺎﺑﺮﻬﻜﻠﻟ ﻪﻛلاﻬﺘﺳا
+ .ﻲﻄﺧ قﺎﻔﺗا ﺐﺟﻮﻤﺑ ﻚﻟذ فلاﺧ ﻰﻠﻋ قﺎﻔﺗلاا ﻢﺘﻳ ﻢﻟ ﺎﻣ ،ةﺮﺟﺆﻤﻟا
+The lessor shall be responsible for necessary maintenance 
+unless otherwise agreed in writing. 
+ 
+ قﺎﻔﺗلاا ﻢﺘﻳ ﻢﻟ ﺎﻣ ،ﺔﻳروﺮﻀﻟا ﺔﻧﺎﻴﺼﻟا لﺎﻤﻋأ ﻦﻋ ًلاوﺆﺴﻣ ﺮﺟﺆﻤﻟا نﻮﻜﻳ
+ .ﻲﻄﺧ قﺎﻔﺗا ﺐﺟﻮﻤﺑ ﻚﻟذ فلاﺧ ﻰﻠﻋ
+ 
+The tenant may request the termination of the lease 
+agreement before its expiration if they can prove the existence 
+of exceptional and unforeseen circumstances that render the 
+fulfillment of their obligation excessively burdensome, provided 
+that they compensate the lessor in accordance with the 
+provisions of Article (19) of Law No. (5) of 2024. The Rental 
+Dispute Resolution Center shall have the authority to assess the 
+tenant's termination request in the event of the lessor's refusal. 
+ 
+ ﺖﺒﺛأ اذإ ﻪﺗﺪﻣ ءﺎﻀﻘﻧا ﻞﺒﻗ رﺎﺠﻳلإا ﺪﻘﻋ ءﺎﻬﻧإ ﺐﻠﻃ ﺮﺟﺄﺘﺴﻤﻠﻟ زﻮﺠﻳ
+ ﺬﻴﻔﻨﺗ ﻞﻌﺠﺗ نأ ﺎﻬﻧﺄﺷ ﻦﻣ ﺔﻌﻗﻮﺘﻣ ﺮﻴﻏ ﺔﻴﺋﺎﻨﺜﺘﺳا فوﺮﻇ دﻮﺟو
+ مﺎﻜﺣلأ ًﺎﻘﻓو ﻚﻟذو ،ﺮﺟﺆﻤﻟا ﺾﻳﻮﻌﺘﺑ ﻪﻣاﺰﺘﻟا ﻊﻣ ،ًﺎﻘﻫﺮﻣ ًاﺮﻣأ ﻪﻣاﺰﺘﻟا
+ ﺾﻓ ﺰﻛﺮﻤﻟ نﻮﻜﻳو .2024 ﺔﻨﺴﻟ (5) ﻢﻗر نﻮﻧﺎﻘﻟا ﻦﻣ (19) ةدﺎﻤﻟا
+ لﺎﺣ ﻲﻓ ءﺎﻬﻧلإﺎﺑ ﺮﺟﺄﺘﺴﻤﻟا ﺐﻠﻃ ﺮﻳﺪﻘﺗ ﻲﻓ ﺔﻄﻠﺴﻟا ﺔﻳرﺎﺠﻳلإا تﺎﻋاﺰﻨﻟا
+ .ﻚﻟذ ﺮﺟﺆﻤﻟا ﺾﻓر
+ 
+Any disputes arising from the lease relationship between the 
+parties shall be referred to the Rental Dispute Resolution 
+Center for settlement through reconciliation or arbitration, in 
+accordance with the legal provisions set forth in Federal Civil 
+Procedure Law No. (24) of 2022, Law No. (5) of 2024 
+concerning real estate leasing in the Emirate of Sharjah, its 
+executive regulations No. (43) of 2024, and the resolutions 
+issued thereunder. 
+ 
+ ﺰﻛﺮﻣ ﻰﻟإ ﻦﻴﻓﺮﻄﻟا ﻦﻴﺑ ﺔﻳرﺎﺠﻳلإا ﺔﻗلاﻌﻟا ﻦﻋ ﺄﺸﻨﺗ تﺎﻋاﺰﻧ يأ لﺎﺤﺗ
+ ًﺎﻘﻓو ﻚﻟذو ،ًﺎﻤﻴﻜﺤﺗ وأ ًﺎﺤﻠﺻ ﺎﻬﻴﻓ ﻞﺼﻔﻠﻟ ﺔﻳرﺎﺠﻳلإا تﺎﻋزﺎﻨﻤﻟا ﺾﻓ
+ ﻢﻗر يدﺎﺤﺗلاا ﺔﻴﻧﺪﻤﻟا تاءاﺮﺟلإا نﻮﻧﺎﻗ ﻲﻓ ةدراﻮﻟا ﺔﻴﻧﻮﻧﺎﻘﻟا مﺎﻜﺣلأﻟ
+ تارﺎﻘﻌﻟا ﺮﻴﺟﺄﺗ نﺄﺸﺑ 2024 ﺔﻨﺴﻟ (5) ﻢﻗر نﻮﻧﺎﻘﻟاو ،2022 ﺔﻨﺴﻟ (24)
+ ﺔﻓﺎﻛو ،2024 ﺔﻨﺴﻟ (43) ﻢﻗر ﺔﻳﺬﻴﻔﻨﺘﻟا ﻪﺘﺤﺋلاو ،ﺔﻗرﺎﺸﻟا ةرﺎﻣإ ﻲﻓ
+ .ﻪﺒﺟﻮﻤﺑ ةردﺎﺼﻟا تاراﺮﻘﻟا
+ 
+This contract is executed in both Arabic and English. In the 
+event of any discrepancy or conflict between the two versions, 
+the Arabic text shall prevail. 
+ 
+ يأ ثوﺪﺣ لﺎﺣ ﻲﻓو ،ﺔﻳﺰﻴﻠﺠﻧلإاو ﺔﻴﺑﺮﻌﻟا ﻦﻴﺘﻐﻠﻟﺎﺑ ﺪﻘﻌﻟا اﺬﻫ ﺮﻳﺮﺤﺗ ﻢﺗ
+ .ﺔﻴﺑﺮﻌﻟا ﺔﻐﻠﻟﺎﺑ رﺮﺤﻤﻟا ﺺﻨﻟا ﺪﻤﺘﻌﻳ ،ﻦﻴﺼﻨﻟا ﻦﻴﺑ سﺎﺒﺘﻟا وأ ضرﺎﻌﺗ
+ 
+The parties to this contract acknowledge the accuracy and 
+validity of the information provided above, including phone 
+numbers and email addresses, which shall be deemed the 
+officially designated addresses for receiving notifications and 
+ 
+ 
+ 
+ ﻲﻓ ﺎﻤﺑ ،هلاﻋأ ةدراﻮﻟا تﺎﻣﻮﻠﻌﻤﻟا ﺔﻗدو ﺔﺤﺼﺑ ﺪﻘﻌﻟا اﺬﻫ فاﺮﻃأ ﺮﻘﻳ
+ ﻦﻳوﺎﻨﻌﻟا هﺬﻫ ﺪﻌﺗو ،ﻲﻧوﺮﺘﻜﻟلإا ﺪﻳﺮﺒﻟا ﻦﻳوﺎﻨﻋو ﻒﺗاﻮﻬﻟا مﺎﻗرأ ﻚﻟذ
+ لﺎﺣ ﻲﻓ ﺔﻴﺋﺎﻀﻘﻟا تﺎﻧلاﻋلإاو تارﺎﻄﺧلإا ﻲﻘﻠﺘﻟ 	ًﺎﻴﻤﺳر ةﺪﻤﺘﻌﻤﻟا
+ لأا ﻦﻴﺑ عاﺰﻧ يأ ءﻮﺸﻧ
+
+(*)Any erasure, alteration, or deletion shall render this contract null and void. 	This contract is electronically generated and can be authenticated by scanning the QR 
+code above. 
+Contract Date: 2026-03-24 
+Contract Number: 202600006800386 
+Receipt Number: 24701240326994638 
+ لاﻄﺑ ﻰﻟإ يدﺆﻳ فﺬﺣ وأ ﻞﻳﺪﻌﺗ وأ ﻂﺸﻛ يأ
+ (*)
+ ﺔﺑﺎﺠﺘﺳلاا ﺰﻣر ﺢﺴﻣ للاﺧ ﻦﻣ ﻪﺘﺤﺻ ﻦﻣ ﻖﻘﺤﺘﻟا ﻦﻜﻤﻳو ،ﺎ	ًﻴﻧوﺮﺘﻜﻟإ ﺪﻘﻌﻟا اﺬﻫ راﺪﺻإ ﻢﺗ
+.هلاﻋأ ﺔﻌﻳﺮﺴﻟا   
+2026-03-24:ﺪﻘﻌﻟا ﺦﻳرﺎﺗ  
+202600006800386:ﺪﻘﻌﻟا ﻢﻗر  
+24701240326994638:لﺎﺼﻳلإا ﻢﻗر    
+
+Tenant Signature
+ 
+ﺮﺟﺄﺘﺴﻤﻟا ﻊﻴﻗﻮﺗ Lessor Signature 	ﺮﺟﺆﻤﻟا ﻊﻴﻗﻮﺗ

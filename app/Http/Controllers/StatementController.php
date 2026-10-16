@@ -1,0 +1,163 @@
+<?php
+
+namespace App\Http\Controllers;
+
+use App\Enums\LeaseStatus;
+use App\Models\Lease;
+use App\Models\Property;
+use App\Models\RentCharge;
+use App\Models\Unit;
+use App\Support\ChargeRows;
+use App\Support\LeaseBalances;
+use App\Support\PropertyScope;
+use Illuminate\Contracts\View\View;
+use Illuminate\Http\Request;
+use Inertia\Inertia;
+use Inertia\Response;
+
+class StatementController extends Controller
+{
+    public function index(Request $request): Response
+    {
+        $propertyId = PropertyScope::requested($request->integer('property') ?: null);
+
+        $units = PropertyScope::units(Unit::query())
+            ->with(['property', 'leases' => fn ($query) => $query->where('status', 'active')->with('tenant')])
+            ->when($propertyId, fn ($query) => $query->where('property_id', $propertyId))
+            ->orderBy('property_id')
+            ->orderBy('label')
+            ->get();
+        $balances = LeaseBalances::for($units->flatMap(fn (Unit $unit) => $unit->leases->pluck('id')));
+
+        return Inertia::render('Statements/Index', [
+            'filters' => [
+                'property' => $propertyId ? (string) $propertyId : '',
+            ],
+            'properties' => PropertyScope::properties(Property::query())->orderBy('name')->get(['id', 'name']),
+            'units' => $units->map(function (Unit $unit) use ($balances) {
+                $lease = $unit->leases->first();
+                $money = $lease ? ($balances[$lease->id] ?? null) : null;
+
+                return [
+                    'id' => $unit->id,
+                    'label' => $unit->label,
+                    'property' => $unit->property->name,
+                    'kind_label' => $unit->kind->label(),
+                    'tenant' => $lease?->tenant?->name,
+                    'overdue' => $money['overdue'] ?? '0.00',
+                    'remaining' => $money['remaining'] ?? '0.00',
+                    'next_due' => $money['next_due'] ?? null,
+                    'has_lease' => $lease !== null,
+                ];
+            })->values(),
+        ]);
+    }
+
+    public function show(Unit $unit): Response
+    {
+        PropertyScope::authorizeUnit($unit);
+        $unit->load('property');
+        $leaseId = request()->integer('lease');
+
+        $leases = $unit->leases()->with('tenant')->orderByDesc('start_date')->get();
+        $lease = $leaseId
+            ? $leases->firstWhere('id', $leaseId)
+            : ($leases->first(fn (Lease $item) => $item->status->value === 'active') ?? $leases->first());
+
+        $summary = null;
+        $charges = [];
+
+        if ($lease instanceof Lease) {
+            $lease->load(['charges.allocations.payment.checks', 'tenant']);
+            $summary = [
+                'id' => $lease->id,
+                'tenant' => $lease->tenant->name,
+                'status_label' => $lease->status->label(),
+                'active' => $lease->status->value === 'active',
+                'overdue' => $lease->overdueAmount(),
+                'remaining' => $lease->outstandingAmount(),
+                'next_due' => $lease->nextDueDate(),
+                'monthly_rent' => (string) $lease->monthly_rent,
+                'annual_rent' => (string) ($lease->annual_rent ?: bcmul((string) $lease->monthly_rent, (string) ($lease->payment_count ?: 12), 2)),
+            ];
+            $charges = ChargeRows::make(
+                $lease->charges->sortBy('due_date')->values(),
+                $lease->status === LeaseStatus::Active,
+            );
+        }
+
+        return Inertia::render('Statements/Show', [
+            'unit' => [
+                'id' => $unit->id,
+                'label' => $unit->label,
+                'property' => $unit->property->name,
+                'kind_label' => $unit->kind->label(),
+                'place' => $unit->placeLine(),
+            ],
+            'leases' => $leases->map(fn (Lease $item) => [
+                'id' => $item->id,
+                'label' => $item->tenant->name.' — '.$item->status->label(),
+            ])->values(),
+            'summary' => $summary,
+            'charges' => $charges,
+        ]);
+    }
+
+    public function print(Unit $unit): View
+    {
+        PropertyScope::authorizeUnit($unit);
+        [$unit, $lease, $charges] = $this->sheet($unit);
+
+        return view('prints.sheet', [
+            'title' => 'كشف حساب',
+            'subtitle' => $unit->placeLine(),
+            'rows' => [
+                ['المستأجر', $lease->tenant->name],
+                ['قيمة العقد', (string) ($lease->annual_rent ?: bcmul((string) $lease->monthly_rent, (string) ($lease->payment_count ?: 12), 2)).' درهم'],
+                ['المتبقي', $lease->outstandingAmount().' درهم'],
+                ['المتأخر', $lease->overdueAmount().' درهم'],
+            ],
+            'lines' => collect($charges)->map(function (array $charge) {
+                $line = $charge['period'].' — مستحق '.$charge['due_date'].' — '.$charge['amount'].' — مدفوع '.$charge['paid_amount'].' — متبقي '.$charge['remaining'].' — '.$charge['label'];
+
+                return $charge['paid_before_due'] ? $line.' — لم يحين موعدها بعد' : $line;
+            })->all(),
+        ]);
+    }
+
+    public function printCharge(Unit $unit, RentCharge $charge): View
+    {
+        PropertyScope::authorizeUnit($unit);
+        $unit->load('property');
+        $charge->load('lease');
+        abort_unless($charge->lease->unit_id === $unit->id, 404);
+        $rows = ChargeRows::make(collect([$charge->load('allocations')]), false);
+        $row = $rows[0];
+
+        return view('prints.sheet', [
+            'title' => 'دفعة من كشف الحساب',
+            'subtitle' => $unit->placeLine(),
+            'rows' => [
+                ['الفترة', $row['period']],
+                ['الاستحقاق', $row['due_date']],
+                ['المبلغ', $row['amount'].' درهم'],
+                ['المدفوع', $row['paid_amount'].' درهم'],
+                ['المتبقي', $row['remaining'].' درهم'],
+                ['الحالة', $row['label']],
+                ...($row['paid_before_due'] ? [['ملاحظة', 'لم يحين موعدها بعد']] : []),
+            ],
+        ]);
+    }
+
+    /**
+     * @return array{0: Unit, 1: Lease, 2: array<int, array<string, mixed>>}
+     */
+    private function sheet(Unit $unit): array
+    {
+        $unit->load('property');
+        $lease = $unit->leases()->with(['tenant', 'charges'])->findOrFail(request()->integer('lease') ?: $unit->leases()->where('status', 'active')->value('id'));
+        $charges = ChargeRows::make($lease->charges->sortBy('due_date')->values(), false);
+
+        return [$unit, $lease, $charges];
+    }
+}

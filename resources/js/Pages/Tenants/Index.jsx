@@ -1,0 +1,106 @@
+import { Link, router } from '@inertiajs/react';
+import Empty from '../../Components/Empty';
+import ListTable from '../../Components/ListTable';
+import Pager from '../../Components/Pager';
+import PropertySelect from '../../Components/PropertySelect';
+import AppLayout from '../../Layouts/AppLayout';
+import { displayEmiratesId } from '../../lib/emiratesId';
+import { useListFilters } from '../../lib/listFilter';
+import { btn, btnDanger, btnOutline, input } from '../../lib/ui';
+import useConfirm from '../../lib/useConfirm';
+
+export default function Index({ tenants, filters, properties = [] }) {
+    const confirm = useConfirm();
+    const [values, update] = useListFilters('/tenants', {
+        q: filters.q || '',
+        property: filters.property || '',
+    });
+
+    return (
+        <AppLayout title="المستأجرون">
+            <div className="mb-3 flex flex-wrap items-center gap-2">
+                <div className="min-w-0 flex-1">
+                    <input
+                        value={values.q}
+                        onChange={(event) => update({ q: event.target.value }, true)}
+                        placeholder="ابحث بالاسم أو الهاتف أو البريد أو الهوية"
+                        className={input}
+                    />
+                </div>
+                <div className="w-full sm:w-72">
+                    <PropertySelect
+                        properties={properties}
+                        value={values.property}
+                        onChange={(id) => update({ property: id })}
+                        emptyLabel="كل العقارات"
+                        placeholder="كل العقارات"
+                        searchPlaceholder="ابحث عن عقار"
+                    />
+                </div>
+                <Link href="/tenants/create" className={btn}>
+                    مستأجر جديد
+                </Link>
+            </div>
+            {tenants.data.length === 0 ? (
+                <Empty title="لا مستأجرين" body="أضف مستأجرًا قبل إنشاء عقد." />
+            ) : (
+                <ListTable
+                    minWidth="920px"
+                    columns={['الاسم', 'الهاتف', 'البريد', 'النوع', 'رقم الهوية', 'العقود', '']}
+                    rows={tenants.data.map((tenant) => {
+                        const identity = displayEmiratesId(tenant.national_id);
+                        const actions = (
+                            <>
+                                <Link href={`/tenants/${tenant.id}/edit`} className={btn}>
+                                    تعديل
+                                </Link>
+                                <Link href={`/tenants/${tenant.id}`} className={btnOutline}>
+                                    التفاصيل
+                                </Link>
+                                <button
+                                    type="button"
+                                    className={btnDanger}
+                                    onClick={() =>
+                                        confirm.ask({
+                                            title: 'حذف المستأجر',
+                                            message: 'هل تريد حذف المستأجر؟',
+                                            confirmLabel: 'حذف',
+                                            onConfirm: () => router.delete(`/tenants/${tenant.id}`),
+                                        })
+                                    }
+                                >
+                                    حذف
+                                </button>
+                            </>
+                        );
+
+                        return {
+                            id: tenant.id,
+                            primary: tenant.name,
+                            secondary: tenant.phone || tenant.kind_label,
+                            details: [
+                                { label: 'الهاتف', value: <span dir="ltr">{tenant.phone || '—'}</span> },
+                                { label: 'البريد', value: <span dir="ltr">{tenant.email || '—'}</span> },
+                                { label: 'النوع', value: tenant.kind_label },
+                                { label: 'رقم الهوية', value: <span dir="ltr">{identity || '—'}</span> },
+                                { label: 'العقود', value: `${tenant.leases_count} عقد` },
+                            ],
+                            actions,
+                            cells: [
+                                <span className="font-semibold">{tenant.name}</span>,
+                                <span dir="ltr">{tenant.phone || '—'}</span>,
+                                <span dir="ltr">{tenant.email || '—'}</span>,
+                                tenant.kind_label,
+                                <span dir="ltr">{identity || '—'}</span>,
+                                `${tenant.leases_count} عقد`,
+                                <div className="inline-flex flex-nowrap items-center gap-2">{actions}</div>,
+                            ],
+                        };
+                    })}
+                />
+            )}
+            <Pager page={tenants} />
+            {confirm.dialog}
+        </AppLayout>
+    );
+}
