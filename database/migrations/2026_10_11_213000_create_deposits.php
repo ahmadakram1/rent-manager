@@ -2,7 +2,6 @@
 
 use Illuminate\Database\Migrations\Migration;
 use Illuminate\Database\Schema\Blueprint;
-use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Schema;
 
 return new class extends Migration
@@ -43,7 +42,9 @@ return new class extends Migration
             $table->dropUnique(['payment_id']);
         });
 
-        DB::statement('ALTER TABLE receipts MODIFY payment_id BIGINT UNSIGNED NULL');
+        Schema::table('receipts', function (Blueprint $table) {
+            $table->unsignedBigInteger('payment_id')->nullable()->change();
+        });
 
         Schema::table('receipts', function (Blueprint $table) {
             $table->foreign('payment_id')->references('id')->on('payments')->cascadeOnDelete();
@@ -60,7 +61,9 @@ return new class extends Migration
             $table->dropUnique(['payment_id']);
         });
 
-        DB::statement('ALTER TABLE receipts MODIFY payment_id BIGINT UNSIGNED NOT NULL');
+        Schema::table('receipts', function (Blueprint $table) {
+            $table->unsignedBigInteger('payment_id')->nullable(false)->change();
+        });
 
         Schema::table('receipts', function (Blueprint $table) {
             $table->foreign('payment_id')->references('id')->on('payments')->cascadeOnDelete();

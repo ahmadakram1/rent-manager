@@ -139,6 +139,7 @@ class ContractImportTest extends TestCase
             'city' => 'خورفكان',
             'area' => 'الخالدية، حي الشرق',
             'plot_number' => '463',
+            'address' => 'الخالدية، حي الشرق',
         ]);
     }
 
