@@ -55,8 +55,26 @@ class ProfitReportController extends Controller
 
         return response($binary, 200, [
             'Content-Type' => 'application/pdf',
-            'Content-Disposition' => 'inline; filename="'.$fallback.'"; filename*=UTF-8\'\''.rawurlencode($name),
+            'Content-Disposition' => 'attachment; filename="'.$fallback.'"; filename*=UTF-8\'\''.rawurlencode($name),
         ]);
+    }
+
+    public function print(Request $request, ProfitReportService $reports, ProfitReportPdfService $pdfs)
+    {
+        $range = $this->range($request);
+
+        if ($range['error']) {
+            return redirect()->route('profit-report', [
+                'from' => $range['from'],
+                'to' => $range['to'],
+            ]);
+        }
+
+        return response()->view('profit.print', $pdfs->viewData(
+            $range['from'],
+            $range['to'],
+            $reports->build($range['from'], $range['to']),
+        ));
     }
 
     /**

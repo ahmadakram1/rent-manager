@@ -68,8 +68,11 @@ class Receipt extends Model
     {
         if (($this->kind ?: 'collection') === 'exchange') {
             $stored = trim((string) $this->coverage);
+            if ($stored === '' || str_starts_with($stored, 'استُلم المبلغ نقدًا وأُعيد الشيك للمستأجر.')) {
+                return self::EXCHANGE_COVERAGE;
+            }
 
-            return $stored !== '' ? $stored : self::EXCHANGE_COVERAGE;
+            return $stored;
         }
 
         return (string) $this->coverage;

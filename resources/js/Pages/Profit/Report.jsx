@@ -3,7 +3,7 @@ import Money from '../../Components/Money';
 import AppLayout from '../../Layouts/AppLayout';
 import { formatDate } from '../../lib/format';
 import { useListFilters } from '../../lib/listFilter';
-import { btn, input } from '../../lib/ui';
+import { btn, btnOutline, input } from '../../lib/ui';
 
 function Pair({ label, value, deduct = false, strong = false }) {
     return (
@@ -39,6 +39,34 @@ function Lines({ rows, empty, dated = false }) {
                 </li>
             ))}
         </ul>
+    );
+}
+
+function PrintPdf({ href, name, disabled }) {
+    const className = `${btn} w-full shrink-0 gap-2 whitespace-nowrap px-5 py-2.5 text-base shadow-md sm:w-auto`;
+    const body = (
+        <>
+            <svg viewBox="0 0 20 20" className="size-5 shrink-0" fill="none" stroke="currentColor" strokeWidth="1.8" aria-hidden="true">
+                <path d="M10 3.5v8.2" strokeLinecap="round" />
+                <path d="M6.8 9.2 10 12.4l3.2-3.2" strokeLinecap="round" strokeLinejoin="round" />
+                <path d="M4.5 14.2v1.3c0 .6.4 1 1 1h9c.6 0 1-.4 1-1v-1.3" strokeLinecap="round" strokeLinejoin="round" />
+            </svg>
+            حفظ PDF
+        </>
+    );
+
+    if (disabled) {
+        return (
+            <button type="button" className={className} disabled>
+                {body}
+            </button>
+        );
+    }
+
+    return (
+        <a className={className} href={href} download={name}>
+            {body}
+        </a>
     );
 }
 
@@ -78,7 +106,10 @@ export default function Report({ from, to, rows = [], totals = null, range_error
     const invalidOrder = values.from !== '' && values.to !== '' && values.from > values.to;
     const error = invalidOrder ? 'تاريخ «من» يجب أن يكون قبل تاريخ «إلى» أو في اليوم نفسه.' : range_error;
     const ready = Boolean(totals) && !error;
-    const pdfHref = `/profit-report/pdf?from=${encodeURIComponent(from || '')}&to=${encodeURIComponent(to || '')}`;
+    const query = `from=${encodeURIComponent(values.from || '')}&to=${encodeURIComponent(values.to || '')}`;
+    const printHref = `/profit-report/print?${query}`;
+    const pdfHref = `/profit-report/pdf?${query}`;
+    const pdfName = `profit-report-${values.from || 'from'}-${values.to || 'to'}.pdf`;
 
     return (
         <AppLayout title="تقرير الربح">
@@ -104,15 +135,18 @@ export default function Report({ from, to, rows = [], totals = null, range_error
                         />
                     </Field>
                 </div>
-                {ready ? (
-                    <a className={`${btn} w-full sm:w-auto`} href={pdfHref} target="_blank" rel="noreferrer">
-                        طباعة التقرير
-                    </a>
-                ) : (
-                    <button type="button" className={`${btn} w-full sm:w-auto`} disabled>
-                        طباعة التقرير
-                    </button>
-                )}
+                <div className="flex flex-wrap items-center gap-3">
+                    {ready ? (
+                        <a href={printHref} target="_blank" rel="noopener" className={btnOutline}>
+                            طباعة
+                        </a>
+                    ) : (
+                        <button type="button" className={btnOutline} disabled>
+                            طباعة
+                        </button>
+                    )}
+                    <PrintPdf href={pdfHref} name={pdfName} disabled={!ready} />
+                </div>
             </div>
             {error ? <p className="mb-5 rounded-lg bg-white px-3 py-2 text-sm font-medium text-clay ring-1 ring-clay/20">{error}</p> : null}
 

@@ -73,11 +73,18 @@ class CollectionController extends Controller
         $checks = PropertyScope::checks(Check::query()
             ->with(['payment.tenant', 'payment.unit.property', 'settlements'])
             ->whereIn('status', [CheckStatus::Pending, CheckStatus::Returned, CheckStatus::Partial])
+            ->when($propertyId, fn (Builder $query) => $query->whereHas('payment.unit', fn (Builder $unit) => $unit->where('property_id', $propertyId)))
             ->when($tenantId, fn (Builder $query) => $query->whereHas('payment', fn (Builder $payment) => $payment->where('tenant_id', $tenantId)))
             ->orderBy('due_on'))
             ->get();
 
         $receipts = PropertyScope::receipts(Receipt::query()
+            ->when($propertyId, function (Builder $query) use ($propertyId) {
+                $query->where(function (Builder $inner) use ($propertyId) {
+                    $inner->whereHas('payment.unit', fn (Builder $unit) => $unit->where('property_id', $propertyId))
+                        ->orWhereHas('deposit.unit', fn (Builder $unit) => $unit->where('property_id', $propertyId));
+                });
+            })
             ->when($tenantId, function (Builder $query) use ($tenantId) {
                 $query->where(function (Builder $inner) use ($tenantId) {
                     $inner->whereHas('payment', fn (Builder $payment) => $payment->where('tenant_id', $tenantId))

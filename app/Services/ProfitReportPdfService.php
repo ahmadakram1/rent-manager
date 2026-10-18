@@ -37,6 +37,7 @@ class ProfitReportPdfService
             'fontdata' => $fontData + [
                 'xbriyaz' => [
                     'R' => 'XBRiyaz.ttf',
+                    'B' => 'XBRiyaz.ttf',
                     'useOTL' => 0xFF,
                     'useKashida' => 75,
                 ],

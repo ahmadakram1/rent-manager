@@ -525,7 +525,7 @@ class ContractImportService
             'plot_address' => filled($data['plot_address'] ?? null) ? $data['plot_address'] : null,
             'deed_number' => filled($data['deed_number'] ?? null) ? $data['deed_number'] : null,
             'deed_date' => filled($data['deed_date'] ?? null) ? $data['deed_date'] : null,
-            'address' => filled($data['address'] ?? null) ? $data['address'] : null,
+            'address' => filled($data['address'] ?? null) ? $data['address'] : '',
             'notes' => filled($data['notes'] ?? null) ? $data['notes'] : null,
         ]);
     }

@@ -32,6 +32,7 @@ Route::middleware('auth')->group(function () {
 
     Route::middleware('permission:profit')->group(function () {
         Route::get('/profit-report', [ProfitReportController::class, 'index'])->name('profit-report');
+        Route::get('/profit-report/print', [ProfitReportController::class, 'print'])->name('profit-report.print');
         Route::get('/profit-report/pdf', [ProfitReportController::class, 'pdf'])->name('profit-report.pdf');
     });
 
