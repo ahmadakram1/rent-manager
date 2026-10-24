@@ -45,7 +45,12 @@ class SharjahContractParser
         $text = str_replace("\r", '', $text);
 
         if (! str_contains($text, 'Contract No.') || ! str_contains($text, 'Tenant Details') || ! str_contains($text, 'Start Date')) {
-            throw new ContractUnreadableException('تعذّر قراءة العقد. تأكد أن الملف عقد إيجار PDF.');
+            $detected = Emirate::detect($text);
+            if ($detected !== null && ! in_array($detected, [Emirate::Sharjah, Emirate::AbuDhabi, Emirate::Ajman], true)) {
+                throw new ContractUnreadableException('لا يوجد قارئ آلي لعقود '.$detected->label().'. القراءة متاحة لعقود الشارقة وأبوظبي (داري) وعجمان (تصديق) فقط.');
+            }
+
+            throw new ContractUnreadableException('تعذّر قراءة العقد. الملف يجب أن يكون PDF لعقد إيجار من الشارقة أو أبوظبي أو عجمان.');
         }
 
         $tenantAt = mb_stripos($text, 'Tenant Details');

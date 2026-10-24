@@ -44,6 +44,11 @@ class Lease extends Model
         return $this->hasMany(Payment::class);
     }
 
+    public function reminder(): \Illuminate\Database\Eloquent\Relations\HasOne
+    {
+        return $this->hasOne(LeaseReminder::class);
+    }
+
     public function outstandingAmount(): string
     {
         if ($this->relationLoaded('charges')) {

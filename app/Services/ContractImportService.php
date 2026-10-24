@@ -10,7 +10,9 @@ use App\Models\Lease;
 use App\Models\Property;
 use App\Models\Tenant;
 use App\Models\Unit;
+use App\Enums\Emirate;
 use App\Support\EmiratesId;
+use App\Support\PhoneNumber;
 use App\Support\Nationalities;
 use App\Support\PropertyScope;
 use Illuminate\Support\Facades\DB;
@@ -219,6 +221,19 @@ class ContractImportService
             $notices[] = 'سيُنشأ مستأجر جديد.';
         }
 
+        $fields = $this->checklist($draft, $contractNumber);
+        foreach ($fields as $field) {
+            if ($field['state'] === 'missing') {
+                $notices[] = $field['label'].' غير موجود في العقد. أكمله قبل التأكيد.';
+            }
+            if ($field['state'] === 'invalid') {
+                $notices[] = $field['label'].' غير صالح.';
+            }
+            if ($field['state'] === 'warning' && $field['detail'] !== '') {
+                $notices[] = $field['detail'];
+            }
+        }
+
         return [
             'mode' => $mode,
             'blockers' => array_values(array_unique($blockers)),
@@ -235,6 +250,32 @@ class ContractImportService
             'property_match' => $property ? ['id' => $property->id, 'name' => $property->name] : null,
             'unit_match' => $unit ? ['id' => $unit->id, 'label' => $unit->label] : null,
             'existing_lease_id' => null,
+            'fields' => $fields,
+        ];
+    }
+
+    /**
+     * @param  array<string, mixed>  $draft
+     * @return array<int, array{key: string, label: string, state: string, detail: string}>
+     */
+    private function checklist(array $draft, string $contractNumber): array
+    {
+        $name = trim((string) ($draft['tenant']['name'] ?? ''));
+        $phone = trim((string) ($draft['tenant']['phone'] ?? ''));
+        $emirate = (string) ($draft['property']['emirate'] ?? '');
+        $known = Emirate::tryFrom($emirate);
+        $readable = in_array($emirate, [Emirate::Sharjah->value, Emirate::AbuDhabi->value, Emirate::Ajman->value], true);
+        $start = (string) ($draft['lease']['start_date'] ?? '');
+        $end = (string) ($draft['lease']['end_date'] ?? '');
+        $endState = $end === '' ? 'missing' : ($start !== '' && $end <= $start ? 'invalid' : 'valid');
+
+        return [
+            ['key' => 'name', 'label' => 'اسم المستأجر', 'state' => $name === '' ? 'missing' : 'valid', 'detail' => ''],
+            ['key' => 'phone', 'label' => 'رقم جوال المستأجر', 'state' => $phone === '' ? 'missing' : (PhoneNumber::valid($phone) ? 'valid' : 'invalid'), 'detail' => ''],
+            ['key' => 'number', 'label' => 'رقم العقد', 'state' => trim($contractNumber) === '' ? 'missing' : 'valid', 'detail' => ''],
+            ['key' => 'emirate', 'label' => 'الإمارة', 'state' => $known === null ? 'missing' : ($readable ? 'valid' : 'warning'), 'detail' => $known !== null && ! $readable ? 'الإمارة '.$known->label().' تُحفظ كبيان، ولا يوجد قارئ آلي مخصص لعقودها. راجعها قبل التأكيد.' : ''],
+            ['key' => 'start', 'label' => 'تاريخ البداية', 'state' => $start === '' ? 'missing' : 'valid', 'detail' => ''],
+            ['key' => 'end', 'label' => 'تاريخ النهاية', 'state' => $endState, 'detail' => ''],
         ];
     }
 

@@ -27,7 +27,14 @@ class ContractImportController extends Controller
 {
     public function create(): Response
     {
-        return Inertia::render('Leases/Import');
+        return Inertia::render('Leases/Import', [
+            'readers' => [
+                ['emirate' => 'الشارقة', 'format' => 'عقد بلدية الشارقة'],
+                ['emirate' => 'أبوظبي', 'format' => 'عقد داري dari.ae'],
+                ['emirate' => 'عجمان', 'format' => 'عقد تصديق TASDEEQ'],
+            ],
+            'emirates' => Emirate::options(),
+        ]);
     }
 
     public function store(ContractUploadRequest $request, SharjahContractParser $parser, ContractImportService $imports): RedirectResponse

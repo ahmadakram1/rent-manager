@@ -83,7 +83,7 @@ class ProfitReportController extends Controller
     private function range(Request $request): array
     {
         $today = now()->timezone('Asia/Dubai')->startOfDay();
-        $fromInput = $this->dateInput($request, 'from', $today->copy()->startOfMonth()->toDateString());
+        $fromInput = $this->dateInput($request, 'from', $today->copy()->startOfYear()->toDateString());
         $toInput = $this->dateInput($request, 'to', $today->toDateString());
 
         $validator = Validator::make(

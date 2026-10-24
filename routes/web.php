@@ -14,6 +14,7 @@ use App\Http\Controllers\ProfitReportController;
 use App\Http\Controllers\PropertyController;
 use App\Http\Controllers\PropertyTypeController;
 use App\Http\Controllers\ReceiptController;
+use App\Http\Controllers\ReminderController;
 use App\Http\Controllers\ServiceContractController;
 use App\Http\Controllers\StatementController;
 use App\Http\Controllers\TenantController;
@@ -83,6 +84,12 @@ Route::middleware('auth')->group(function () {
         Route::post('/leases/{lease}/end', [LeaseController::class, 'end'])->name('leases.end');
         Route::post('/leases/{lease}/reopen', [LeaseController::class, 'reopen'])->name('leases.reopen');
         Route::post('/charges/{charge}/defer', [LeaseController::class, 'defer'])->name('charges.defer');
+
+        Route::get('/reminders', [ReminderController::class, 'index'])->name('reminders.index');
+        Route::put('/reminders/{reminder}', [ReminderController::class, 'update'])->name('reminders.update');
+        Route::post('/reminders/{reminder}/complete', [ReminderController::class, 'complete'])->name('reminders.complete');
+        Route::post('/reminders/{reminder}/reopen', [ReminderController::class, 'reopen'])->name('reminders.reopen');
+        Route::post('/reminders/{reminder}/contacts', [ReminderController::class, 'contact'])->name('reminders.contact');
     });
 
     Route::middleware('permission:collections')->group(function () {

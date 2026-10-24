@@ -106,6 +106,20 @@ export default function Review({ token, draft, review, property_kinds, unit_kind
                     </section>
                 ) : null}
 
+                {review.fields?.length > 0 ? (
+                    <section className={`${card} space-y-2`}>
+                        <p className="font-semibold">نتيجة الفحص</p>
+                        {review.fields.map((field) => (
+                            <p key={field.key} className={field.state === 'valid' ? 'text-pine' : 'text-clay'}>
+                                {field.state === 'valid' ? 'مكتمل' : field.state === 'warning' ? 'تنبيه' : field.state === 'invalid' ? 'غير صالح' : 'ناقص'}
+                                {' — '}
+                                {field.label}
+                                {field.detail ? ` — ${field.detail}` : ''}
+                            </p>
+                        ))}
+                    </section>
+                ) : null}
+
                 {review.notices.length > 0 ? (
                     <section className="space-y-2 rounded-3xl bg-mist p-5 font-bold text-pine">
                         {review.notices.map((message) => (
