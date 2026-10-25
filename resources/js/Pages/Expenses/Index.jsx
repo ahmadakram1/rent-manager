@@ -82,7 +82,7 @@ export default function Index({ expenses, filters, properties, years = [], month
             ) : (
                 <ListTable
                     minWidth="980px"
-                    columns={['البيان', 'التصنيف', 'العقار', 'المستفيد', 'التاريخ', 'المبلغ', '']}
+                    columns={['البيان', 'التصنيف', 'العقار', 'الوحدة', 'المستفيد', 'التاريخ', 'المبلغ', '']}
                     rows={expenses.data.map((expense) => {
                         const actions = (
                             <>
@@ -120,6 +120,7 @@ export default function Index({ expenses, filters, properties, years = [], month
                             secondary: expense.category_label,
                             details: [
                                 { label: 'العقار', value: expense.property },
+                                { label: 'الوحدة', value: expense.unit },
                                 { label: 'المستفيد', value: expense.payee || '—' },
                                 { label: 'التاريخ', value: formatDate(expense.spent_on) },
                                 { label: 'المبلغ', value: <Money value={expense.amount} /> },
@@ -129,6 +130,7 @@ export default function Index({ expenses, filters, properties, years = [], month
                                 <span className="font-semibold">{expense.title}</span>,
                                 expense.category_label,
                                 expense.property,
+                                expense.unit,
                                 expense.payee || '—',
                                 formatDate(expense.spent_on),
                                 <span className="font-semibold"><Money value={expense.amount} /></span>,

@@ -20,10 +20,12 @@ class ExpenseRequest extends FormRequest
     protected function prepareForValidation(): void
     {
         $other = $this->input('category') === ExpenseCategory::Other->value;
+        $unit = $this->input('unit_id');
 
         $this->merge([
             'amount' => MoneyAmount::normalize($this->input('amount')),
             'category_detail' => $other ? trim((string) $this->input('category_detail')) : null,
+            'unit_id' => $unit === '' || $unit === null ? null : $unit,
         ]);
     }
 
@@ -31,6 +33,11 @@ class ExpenseRequest extends FormRequest
     {
         return [
             'property_id' => ['required', 'integer', 'exists:properties,id'],
+            'unit_id' => [
+                'nullable',
+                'integer',
+                Rule::exists('units', 'id')->where(fn ($query) => $query->where('property_id', $this->integer('property_id'))),
+            ],
             'category' => ['required', Rule::enum(ExpenseCategory::class)],
             'category_detail' => ['required_if:category,other', 'nullable', 'string', 'max:80'],
             'title' => ['required', 'string', 'max:160'],

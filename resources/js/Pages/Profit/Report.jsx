@@ -1,9 +1,25 @@
 import Field from '../../Components/Field';
 import Money from '../../Components/Money';
+import PropertySelect from '../../Components/PropertySelect';
 import AppLayout from '../../Layouts/AppLayout';
 import { formatDate } from '../../lib/format';
 import { useListFilters } from '../../lib/listFilter';
 import { btn, btnOutline, input } from '../../lib/ui';
+
+function Line({ label, hint, value, deduct = false }) {
+    return (
+        <div className="flex flex-wrap items-center justify-between gap-3 border-t border-sand-deep px-4 py-3">
+            <div className="min-w-0">
+                <p className="font-semibold">{label}</p>
+                <p className="help">{hint}</p>
+            </div>
+            <p className={`text-lg font-semibold ${deduct ? 'text-clay' : ''}`} dir="ltr">
+                {deduct ? '− ' : ''}
+                <Money value={value} />
+            </p>
+        </div>
+    );
+}
 
 function Pair({ label, value, deduct = false, strong = false }) {
     return (
@@ -98,10 +114,15 @@ function PropertyCard({ row }) {
     );
 }
 
-export default function Report({ from, to, rows = [], totals = null, range_error = null }) {
+export default function Report({ from, to, rows = [], totals = null, range_error = null, summary }) {
     const [values, update] = useListFilters('/profit-report', {
         from: from || '',
         to: to || '',
+        summary_property: summary?.property || '',
+        summary_unit: summary?.unit || '',
+        summary_year: summary?.year || '',
+        summary_from: summary?.from || '',
+        summary_to: summary?.to || '',
     });
     const invalidOrder = values.from !== '' && values.to !== '' && values.from > values.to;
     const error = invalidOrder ? 'تاريخ «من» يجب أن يكون قبل تاريخ «إلى» أو في اليوم نفسه.' : range_error;
@@ -113,7 +134,83 @@ export default function Report({ from, to, rows = [], totals = null, range_error
 
     return (
         <AppLayout title="تقرير الربح">
-            <p className="help mb-4 lg:-mt-4">الدخل − المصروفات − عقود الخدمة المسددة = الصافي. التواريخ شاملة.</p>
+            {summary ? (
+                <section className="mb-8">
+                    <h2 className="mb-3 text-lg font-semibold">صافي الربح</h2>
+                    <div className="mb-4 grid items-end gap-3 sm:grid-cols-2 xl:grid-cols-5">
+                        <div className="block min-w-0">
+                            <span className="mb-1.5 block text-sm font-medium">العقار</span>
+                            <PropertySelect
+                                properties={summary.properties}
+                                value={values.summary_property}
+                                onChange={(id) => update({ summary_property: id, summary_unit: '' })}
+                                emptyLabel="كل العقارات"
+                                placeholder="كل العقارات"
+                            />
+                        </div>
+                        <div className="block min-w-0">
+                            <span className="mb-1.5 block text-sm font-medium">الوحدة</span>
+                            <PropertySelect
+                                properties={summary.units}
+                                value={values.summary_unit}
+                                disabled={!values.summary_property}
+                                onChange={(id) => update({ summary_unit: id })}
+                                optionLabel={(item) => item.label}
+                                searchPlaceholder="ابحث عن وحدة"
+                                emptyLabel={values.summary_property ? 'كل الوحدات' : 'اختر العقار أولاً'}
+                                placeholder={values.summary_property ? 'كل الوحدات' : 'اختر العقار أولاً'}
+                            />
+                        </div>
+                        <label className="block min-w-0">
+                            <span className="mb-1.5 block text-sm font-medium">السنة</span>
+                            <select className={input} value={values.summary_year || ''} onChange={(event) => update({ summary_year: event.target.value })}>
+                                {summary.years.map((item) => (
+                                    <option key={item} value={item}>{item}</option>
+                                ))}
+                            </select>
+                        </label>
+                        <label className="block min-w-0">
+                            <span className="mb-1.5 block text-sm font-medium">من شهر</span>
+                            <select className={input} value={values.summary_from || ''} onChange={(event) => update({ summary_from: event.target.value })}>
+                                {summary.months.map((item) => (
+                                    <option key={item.value} value={item.value}>{item.label}</option>
+                                ))}
+                            </select>
+                        </label>
+                        <label className="block min-w-0 sm:col-span-2 xl:col-span-1">
+                            <span className="mb-1.5 block text-sm font-medium">إلى شهر</span>
+                            <select className={input} value={values.summary_to || ''} onChange={(event) => update({ summary_to: event.target.value })}>
+                                {summary.months.map((item) => (
+                                    <option key={`to-${item.value}`} value={item.value}>{item.label}</option>
+                                ))}
+                            </select>
+                        </label>
+                    </div>
+                    <p className="help mb-3">الأشهر داخل السنة المختارة. البطاقة الأولى لهذه الفترة، والثانية للسنة كاملة.</p>
+                    <div className="grid gap-4 lg:grid-cols-2">
+                        {[
+                            { title: summary.period_title, label: summary.period_label, income: summary.month_income, expenses: summary.month_expenses, services: summary.month_services, net: summary.month_net },
+                            { title: 'صافي الربح السنوي', label: summary.year_label, income: summary.year_income, expenses: summary.year_expenses, services: summary.year_services, net: summary.year_net },
+                        ].map((period) => (
+                            <article key={period.title} className="min-w-0 overflow-hidden rounded-2xl border border-sand-deep/80 bg-paper">
+                                <header className="bg-pine px-4 py-4 text-paper">
+                                    <p className="text-lg font-semibold">{period.title}</p>
+                                    {period.label ? <p className="mt-0.5 text-sm text-paper/80">{period.label}</p> : null}
+                                    <p className="mt-1 max-w-full text-2xl font-semibold sm:text-3xl" dir="ltr">
+                                        <Money value={period.net} />
+                                    </p>
+                                    <p className="mt-1 text-xs text-paper/70">الدخل − المصروفات − عقود الخدمات</p>
+                                </header>
+                                <Line label="الدخل" hint="النقد بتاريخ القبض، والشيك بعد صرفه" value={period.income} />
+                                <Line label="المصروفات" hint="ما صُرف على العقار أو الوحدة" value={period.expenses} deduct />
+                                <Line label="عقود الخدمات" hint="المدفوع منها فقط" value={period.services} deduct />
+                            </article>
+                        ))}
+                    </div>
+                </section>
+            ) : null}
+            <h2 className="mb-3 text-lg font-semibold">تفصيل الفترة</h2>
+            <p className="help mb-4">الدخل − المصروفات − عقود الخدمة المسددة = الصافي. التواريخ شاملة.</p>
             <div className="mb-5 grid min-w-0 items-end gap-3 sm:grid-cols-[minmax(0,1fr)_minmax(0,1fr)_auto]">
                 <div className="min-w-0">
                     <Field label="من">

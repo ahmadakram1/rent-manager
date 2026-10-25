@@ -1,4 +1,4 @@
-import { Link, router } from '@inertiajs/react';
+import { Link, router, usePage } from '@inertiajs/react';
 import Empty from '../../Components/Empty';
 import ListTable from '../../Components/ListTable';
 import Money from '../../Components/Money';
@@ -149,6 +149,7 @@ function SelectField({ label, value, options, onChange }) {
 }
 
 export default function Index({ due_month, overdue, checks, receipts, filters = {}, properties = [], tenants = [], years = [], months = [], due_title = 'استحقاق هذا الشهر' }) {
+    const canReceipts = usePage().props.auth?.user?.permissions?.includes('receipts');
     const confirm = useConfirm();
     const [values, update] = useListFilters('/collections', {
         property: filters.property || '',
@@ -241,7 +242,12 @@ export default function Index({ due_month, overdue, checks, receipts, filters = 
                     })}
                 />
             )}
-            <h2 className="mb-2 mt-5 font-extrabold md:mb-3 md:mt-8 text-lg md:text-2xl">آخر السندات</h2>
+            <div className="mb-2 mt-5 flex flex-wrap items-center justify-between gap-2 md:mb-3 md:mt-8">
+                <h2 className="font-extrabold text-lg md:text-2xl">آخر السندات</h2>
+                {canReceipts ? (
+                    <Link href="/receipts" className="text-sm font-semibold text-pine underline">كل السندات</Link>
+                ) : null}
+            </div>
             {receipts.length === 0 ? (
                 <Empty title="لا سندات بعد" />
             ) : (

@@ -176,7 +176,7 @@ class CollectionController extends Controller
 
             return [
                 'id' => $lease->id,
-                'label' => $lease->tenant->name.' — '.$lease->unit->placeLine().($lease->status === LeaseStatus::Ended ? ' — منتهٍ' : ''),
+                'label' => $lease->tenant->name.' — '.$lease->unit->placeLine().($lease->inForce() ? '' : ' — منتهي'),
                 'outstanding' => $money['remaining'],
                 'overdue' => $money['overdue'],
                 'next_due' => $money['next_due'],

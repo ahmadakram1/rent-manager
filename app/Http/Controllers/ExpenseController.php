@@ -6,6 +6,7 @@ use App\Enums\ExpenseCategory;
 use App\Http\Requests\ExpenseRequest;
 use App\Models\Expense;
 use App\Models\Property;
+use App\Models\Unit;
 use App\Services\ActivityLogger;
 use App\Support\ArabicDate;
 use App\Support\PropertyScope;
@@ -46,7 +47,7 @@ class ExpenseController extends Controller
         $end = Carbon::create($year, $toMonth, 1, 0, 0, 0, 'Asia/Dubai')->endOfMonth()->toDateString();
 
         $expenses = PropertyScope::properties(Expense::query(), 'property_id')
-            ->with('property')
+            ->with(['property', 'unit'])
             ->when($propertyId, fn ($query) => $query->where('property_id', $propertyId))
             ->where('spent_on', '>=', $start)
             ->where('spent_on', '<=', $end)
@@ -98,6 +99,7 @@ class ExpenseController extends Controller
             'expense' => null,
             'categories' => ExpenseCategory::options(),
             'properties' => PropertyScope::properties(Property::query())->orderBy('name')->get(['id', 'name']),
+            'units' => $this->units(),
             'selected_property' => PropertyScope::requested($request->integer('property') ?: null),
             'today' => today()->toDateString(),
         ]);
@@ -128,6 +130,7 @@ class ExpenseController extends Controller
             'expense' => [
                 'id' => $expense->id,
                 'property_id' => $expense->property_id,
+                'unit_id' => $expense->unit_id,
                 'category' => $expense->category->value,
                 'category_detail' => $expense->category_detail,
                 'title' => $expense->title,
@@ -140,6 +143,7 @@ class ExpenseController extends Controller
             ],
             'categories' => ExpenseCategory::options(),
             'properties' => PropertyScope::properties(Property::query())->orderBy('name')->get(['id', 'name']),
+            'units' => $this->units(),
             'selected_property' => $expense->property_id,
             'today' => today()->toDateString(),
         ]);
@@ -167,6 +171,14 @@ class ExpenseController extends Controller
         return redirect()->route('expenses.index')->with('success', 'تم حذف المصروف.');
     }
 
+    /**
+     * @return \Illuminate\Support\Collection<int, Unit>
+     */
+    private function units()
+    {
+        return PropertyScope::units(Unit::query())->orderBy('label')->get(['id', 'property_id', 'label']);
+    }
+
     private function row(Expense $expense): array
     {
         return [
@@ -174,6 +186,7 @@ class ExpenseController extends Controller
             'title' => $expense->title,
             'category_label' => $expense->categoryLabel(),
             'property' => $expense->property->name,
+            'unit' => $expense->unit?->label ?: 'العقار كامل',
             'payee' => $expense->payee,
             'amount' => (string) $expense->amount,
             'spent_on' => $expense->spent_on->toDateString(),
@@ -199,7 +212,7 @@ class ExpenseController extends Controller
     public function print(Expense $expense)
     {
         PropertyScope::authorizeExpense($expense);
-        $expense->load('property');
+        $expense->load(['property', 'unit']);
 
         return view('prints.sheet', [
             'title' => 'فاتورة مصروف',
@@ -207,6 +220,7 @@ class ExpenseController extends Controller
             'rows' => [
                 ['البيان', $expense->title],
                 ['التصنيف', $expense->categoryLabel()],
+                ['الوحدة', $expense->unit?->label ?: 'العقار كامل'],
                 ['المستفيد', $expense->payee ?: '—'],
                 ['التاريخ', $expense->spent_on->toDateString()],
                 ['المبلغ', $expense->amount.' درهم'],

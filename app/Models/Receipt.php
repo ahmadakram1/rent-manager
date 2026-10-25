@@ -5,6 +5,7 @@ namespace App\Models;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Database\Eloquent\Relations\HasMany;
 
 #[Fillable([
     'number',
@@ -57,6 +58,11 @@ class Receipt extends Model
     public function deposit(): BelongsTo
     {
         return $this->belongsTo(Deposit::class);
+    }
+
+    public function signLinks(): HasMany
+    {
+        return $this->hasMany(ReceiptSignLink::class);
     }
 
     public function formattedNumber(): string

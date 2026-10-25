@@ -3,7 +3,6 @@
 namespace App\Http\Controllers;
 
 use App\Enums\DepositCheckStatus;
-use App\Enums\LeaseStatus;
 use App\Enums\PaymentMethod;
 use App\Http\Requests\DepositRequest;
 use App\Http\Requests\DepositReturnRequest;
@@ -23,7 +22,7 @@ class DepositController extends Controller
     public function create(Lease $lease): Response|RedirectResponse
     {
         PropertyScope::authorizeLease($lease);
-        if ($lease->status !== LeaseStatus::Active) {
+        if (! $lease->inForce()) {
             return redirect()->route('leases.show', $lease)->with('error', 'التأمين يُقبض على عقد ساري.');
         }
 
@@ -54,7 +53,7 @@ class DepositController extends Controller
     public function store(DepositRequest $request, Lease $lease, DepositService $deposits): RedirectResponse
     {
         PropertyScope::authorizeLease($lease);
-        if ($lease->status !== LeaseStatus::Active) {
+        if (! $lease->inForce()) {
             return redirect()->route('leases.show', $lease)->with('error', 'التأمين يُقبض على عقد ساري.');
         }
 

@@ -27,6 +27,15 @@ Route::middleware('guest')->group(function () {
     Route::post('/login', [LoginController::class, 'store'])->name('login.store');
 });
 
+Route::get('/sign/{token}', [ReceiptController::class, 'signForm'])
+    ->where('token', '[a-f0-9]{64}')
+    ->middleware('throttle:30,1')
+    ->name('receipt-sign.show');
+Route::post('/sign/{token}', [ReceiptController::class, 'signStore'])
+    ->where('token', '[a-f0-9]{64}')
+    ->middleware('throttle:6,1')
+    ->name('receipt-sign.store');
+
 Route::middleware('auth')->group(function () {
     Route::get('/', DashboardController::class)->name('dashboard');
     Route::post('/logout', [LoginController::class, 'destroy'])->name('logout');
@@ -69,6 +78,7 @@ Route::middleware('auth')->group(function () {
     });
 
     Route::middleware('permission:leases')->group(function () {
+        Route::post('/leases/emirates-id', [TenantController::class, 'readEmiratesId'])->name('leases.emirates-id');
         Route::get('/leases/import', [ContractImportController::class, 'create'])->name('leases.import');
         Route::post('/leases/import', [ContractImportController::class, 'store'])->name('leases.import.store');
         Route::get('/leases/import/review', [ContractImportController::class, 'review'])->name('leases.import.review');
@@ -84,7 +94,9 @@ Route::middleware('auth')->group(function () {
         Route::post('/leases/{lease}/end', [LeaseController::class, 'end'])->name('leases.end');
         Route::post('/leases/{lease}/reopen', [LeaseController::class, 'reopen'])->name('leases.reopen');
         Route::post('/charges/{charge}/defer', [LeaseController::class, 'defer'])->name('charges.defer');
+    });
 
+    Route::middleware('permission:reminders')->group(function () {
         Route::get('/reminders', [ReminderController::class, 'index'])->name('reminders.index');
         Route::put('/reminders/{reminder}', [ReminderController::class, 'update'])->name('reminders.update');
         Route::post('/reminders/{reminder}/complete', [ReminderController::class, 'complete'])->name('reminders.complete');
@@ -100,12 +112,18 @@ Route::middleware('auth')->group(function () {
         Route::get('/checks/{check}/cash', [CollectionController::class, 'cash'])->name('checks.cash');
         Route::post('/checks/{check}/cash', [CollectionController::class, 'cashStore'])->name('checks.cash.store');
 
+    });
+
+    Route::middleware('permission:receipts')->group(function () {
+        Route::get('/receipts', [ReceiptController::class, 'index'])->name('receipts.index');
         Route::get('/receipts/{receipt}', [ReceiptController::class, 'show'])->name('receipts.show');
         Route::get('/receipts/{receipt}/signature/{role?}', [ReceiptController::class, 'signature'])
             ->whereIn('role', ['payer', 'receiver', 'accountant'])
             ->name('receipts.signature');
         Route::get('/receipts/{receipt}/download', [ReceiptController::class, 'download'])->name('receipts.download');
         Route::get('/receipts/{receipt}/print', [ReceiptController::class, 'print'])->name('receipts.print');
+        Route::post('/receipts/{receipt}/sign-link', [ReceiptController::class, 'signLink'])->name('receipts.sign-link');
+        Route::post('/receipts/{receipt}/sign', [ReceiptController::class, 'signHere'])->name('receipts.sign');
     });
 
     Route::middleware('permission:statements')->group(function () {

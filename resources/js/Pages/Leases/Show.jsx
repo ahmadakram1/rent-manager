@@ -329,12 +329,14 @@ export default function Show({ lease, charges, deposits = [], contract_checks = 
                     </article>
                 ))}
             </div>
-            {lease.active ? (
+            {lease.closed ? (
+                <p className="help mt-4">العقد مغلق. الأقساط غير المحصّلة أُسقطت ولا تدخل في الربح. التراجع عن الإغلاق يعيدها.</p>
+            ) : lease.active ? (
                 <p className="help mt-4">
                     تأجيل الدفعة يبقيها على نفس القسط ومطلوبة. لا تنتقل لشهر آخر ولا تدخل في الربح. عند الإغلاق يُحصَّل المتأخر كما هو ويثبت في الحساب، ولا يُرحَّل للشهر القادم. الأقساط التي لم تُحصَّل تُسقط ولا تدخل في الربح.
                 </p>
             ) : (
-                <p className="help mt-4">العقد مغلق. الأقساط غير المحصّلة أُسقطت ولا تدخل في الربح. التراجع عن الإغلاق يعيدها.</p>
+                <p className="help mt-4">انتهى تاريخ العقد. الأقساط غير المحصّلة تبقى مطلوبة حتى يُغلق العقد.</p>
             )}
             {closing ? (
                 <div className="fixed inset-0 z-50 flex items-end justify-center bg-ink/40 p-4 sm:items-center" onClick={() => setClosing(false)}>

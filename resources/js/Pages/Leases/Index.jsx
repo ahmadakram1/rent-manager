@@ -70,7 +70,7 @@ export default function Index({ leases, filters, properties = [] }) {
                                 { label: 'إلى', value: formatDate(lease.end_date) },
                                 { label: 'الاستحقاق', value: `يوم ${lease.due_day}` },
                                 { label: 'القسط', value: <Money value={lease.monthly_rent} /> },
-                                { label: 'الحالة', value: lease.status_label },
+                                { label: 'الحالة', value: <span className={lease.active ? 'font-semibold text-pine' : 'font-semibold text-clay'}>{lease.status_label}</span> },
                             ],
                             actions,
                             cells: [
@@ -81,7 +81,7 @@ export default function Index({ leases, filters, properties = [] }) {
                                 formatDate(lease.end_date),
                                 `يوم ${lease.due_day}`,
                                 <span className="font-semibold"><Money value={lease.monthly_rent} /></span>,
-                                lease.status_label,
+                                <span className={lease.active ? 'font-semibold text-pine' : 'font-semibold text-clay'}>{lease.status_label}</span>,
                                 <div className="inline-flex flex-nowrap items-center gap-2">{actions}</div>,
                             ],
                         };

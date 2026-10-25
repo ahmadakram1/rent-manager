@@ -11,7 +11,7 @@ enum LeaseStatus: string
     {
         return match ($this) {
             self::Active => 'ساري',
-            self::Ended => 'منتهٍ',
+            self::Ended => 'منتهي',
         };
     }
 }

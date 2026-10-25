@@ -1,10 +1,11 @@
 import { useEffect, useRef, useState } from 'react';
 import { btnOutline } from '../lib/ui';
 
-export default function SignaturePad({ label = 'التوقيع', optional = false, onChange, error }) {
+export default function SignaturePad({ label = 'التوقيع', optional = false, onChange, error, roomy = false }) {
     const canvasRef = useRef(null);
     const emptyRef = useRef('');
     const drawing = useRef(false);
+    const drawn = useRef(false);
     const [fileError, setFileError] = useState('');
 
     const paintSetup = () => {
@@ -32,7 +33,29 @@ export default function SignaturePad({ label = 'التوقيع', optional = fals
     };
 
     useEffect(() => {
-        paintSetup();
+        const canvas = canvasRef.current;
+        if (!canvas) {
+            return undefined;
+        }
+
+        let lastSize = '';
+        const fit = () => {
+            if (drawn.current || canvas.offsetWidth === 0) {
+                return;
+            }
+            const size = `${canvas.offsetWidth}x${canvas.offsetHeight}`;
+            if (size === lastSize) {
+                return;
+            }
+            lastSize = size;
+            paintSetup();
+        };
+
+        fit();
+        const observer = new ResizeObserver(fit);
+        observer.observe(canvas);
+
+        return () => observer.disconnect();
     }, []);
 
     const point = (event) => {
@@ -73,10 +96,13 @@ export default function SignaturePad({ label = 'التوقيع', optional = fals
 
         drawing.current = false;
         const value = canvasRef.current.toDataURL('image/png');
-        onChange(value === emptyRef.current ? '' : value);
+        const empty = value === emptyRef.current;
+        drawn.current = !empty;
+        onChange(empty ? '' : value);
     };
 
     const clear = () => {
+        drawn.current = false;
         setFileError('');
         paintSetup();
         onChange('');
@@ -112,6 +138,7 @@ export default function SignaturePad({ label = 'التوقيع', optional = fals
                 const drawnWidth = image.width * scale;
                 const drawnHeight = image.height * scale;
                 context.drawImage(image, (width - drawnWidth) / 2, (height - drawnHeight) / 2, drawnWidth, drawnHeight);
+                drawn.current = true;
                 onChange(canvas.toDataURL('image/png'));
             };
             image.src = String(reader.result);
@@ -121,25 +148,25 @@ export default function SignaturePad({ label = 'التوقيع', optional = fals
 
     return (
         <div>
-            <div className="mb-1 flex items-center justify-between gap-2">
+            <div className="mb-2 flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
                 <span className="font-bold">
                     {label}
                     {optional ? <span className="text-sm font-bold text-muted"> — اختياري</span> : <span className="ms-1 text-clay" aria-hidden="true">*</span>}
                 </span>
-                <span className="flex shrink-0 gap-3">
-                    <label className={`${btnOutline} cursor-pointer`}>
+                <span className="flex flex-wrap gap-2">
+                    <label className={`${btnOutline} min-h-11 cursor-pointer`}>
                         رفع صورة
                         <input type="file" accept="image/png,image/jpeg,image/webp" className="hidden" onChange={upload} />
                     </label>
-                    <button type="button" onClick={clear} className={btnOutline}>
+                    <button type="button" onClick={clear} className={`${btnOutline} min-h-11`}>
                         مسح
                     </button>
                 </span>
             </div>
-            <p className="help mb-2">ارسم بالإصبع أو ارفع صورة التوقيع.</p>
+            <p className="help mb-2">ارسم بالإصبع داخل المربع، أو ارفع صورة التوقيع.</p>
             <canvas
                 ref={canvasRef}
-                className="h-28 w-full touch-none rounded-xl border border-sand-deep bg-white md:h-40 md:rounded-2xl"
+                className={`w-full touch-none rounded-2xl border border-sand-deep bg-white ${roomy ? 'h-52 sm:h-64' : 'h-36 sm:h-44'}`}
                 onPointerDown={start}
                 onPointerMove={move}
                 onPointerUp={finish}

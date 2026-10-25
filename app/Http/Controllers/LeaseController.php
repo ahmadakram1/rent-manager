@@ -4,6 +4,7 @@ namespace App\Http\Controllers;
 
 use App\Enums\CheckStatus;
 use App\Enums\LeaseStatus;
+use App\Enums\TenantKind;
 use App\Http\Requests\LeaseRequest;
 use App\Models\Check;
 use App\Models\Deposit;
@@ -18,6 +19,7 @@ use App\Services\PaymentService;
 use App\Services\RentScheduleService;
 use App\Support\ChargeRows;
 use App\Support\MoneyAmount;
+use App\Support\Nationalities;
 use App\Support\PropertyScope;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -76,6 +78,8 @@ class LeaseController extends Controller
             'suggested_end' => today()->addYear()->subDay()->toDateString(),
             'locked' => false,
             'banks' => config('rent.banks'),
+            'kinds' => TenantKind::options(),
+            'nationalities' => Nationalities::options(),
         ]);
     }
 
@@ -85,15 +89,22 @@ class LeaseController extends Controller
             $unit = Unit::query()->lockForUpdate()->findOrFail($request->integer('unit_id'));
             PropertyScope::authorizeUnit($unit);
 
-            if ($unit->leases()->where('status', LeaseStatus::Active)->exists()) {
+            if ($unit->leases()->inForce()->exists()) {
                 throw ValidationException::withMessages([
                     'unit_id' => 'هذه الوحدة عليها عقد ساري.',
                 ]);
             }
 
             [$annual, $count, $monthly] = $this->moneyParts($request);
+            $attributes = $request->safe()->except(['annual_rent', 'payment_count', 'instrument', 'checks', 'tenant_mode', 'tenant', 'tenant_phone']);
+            if ($request->input('tenant_mode') === 'new') {
+                $tenant = Tenant::query()->create($request->validated('tenant'));
+                $attributes['tenant_id'] = $tenant->id;
+                ActivityLogger::record('created', 'tenant', 'أُضيف المستأجر '.$tenant->name);
+            }
+
             $lease = Lease::query()->create([
-                ...$request->safe()->except(['annual_rent', 'payment_count', 'instrument', 'checks']),
+                ...$attributes,
                 'annual_rent' => $annual,
                 'payment_count' => $count,
                 'monthly_rent' => $monthly,
@@ -136,7 +147,7 @@ class LeaseController extends Controller
                 'next_due' => $lease->nextDueDate(),
                 'has_payments' => $lease->payments()->exists(),
                 'can_end' => $this->canEnd($lease),
-                'can_take_deposit' => $lease->status === LeaseStatus::Active && ! Deposit::query()
+                'can_take_deposit' => $lease->inForce() && ! Deposit::query()
                     ->where('tenant_id', $lease->tenant_id)
                     ->where('unit_id', $lease->unit_id)
                     ->whereColumn('returned_amount', '<', 'amount')
@@ -149,7 +160,7 @@ class LeaseController extends Controller
                 ->get()
                 ->map(fn (Deposit $deposit) => $deposit->card())
                 ->values(),
-            'charges' => ChargeRows::make($lease->charges->sortBy('due_date')->values(), $lease->status === LeaseStatus::Active),
+            'charges' => ChargeRows::make($lease->charges->sortBy('due_date')->values(), $lease->inForce()),
             'contract_checks' => $this->contractChecks($lease),
         ]);
     }
@@ -170,9 +181,11 @@ class LeaseController extends Controller
                 'annual_rent' => (string) ($lease->annual_rent ?: bcmul((string) $lease->monthly_rent, (string) ($lease->payment_count ?: 12), 2)),
                 'payment_count' => (int) ($lease->payment_count ?: 12),
                 'due_day' => $lease->due_day,
+                'contract_number' => $lease->contract_number,
                 'notes' => $lease->notes,
                 'unit_label' => $lease->unit->placeLine(),
                 'tenant_name' => $lease->tenant->name,
+                'tenant_phone' => $lease->tenant->phone,
             ],
             'units' => $this->unitOptions($lease),
             'tenants' => $this->tenantOptions(),
@@ -187,23 +200,27 @@ class LeaseController extends Controller
     {
         PropertyScope::authorizeLease($lease);
         if ($lease->status === LeaseStatus::Ended) {
-            return back()->with('error', 'لا يمكن تعديل عقد منتهٍ.');
+            return back()->with('error', 'لا يمكن تعديل عقد منتهي.');
         }
 
         $locked = $lease->payments()->exists();
 
         if ($locked) {
-            $lease->update(['notes' => $request->validated('notes')]);
+            $lease->update([
+                'notes' => $request->validated('notes'),
+                'contract_number' => $request->validated('contract_number'),
+            ]);
+            $this->saveTenantPhone($request, $lease);
             ActivityLogger::record('updated', 'lease', 'عُدّل '.ActivityLogger::leaseLine($lease));
 
-            return redirect()->route('leases.show', $lease)->with('success', 'تم حفظ الملاحظات. الأقساط المقبوضة لا تُعاد جدولتها.');
+            return redirect()->route('leases.show', $lease)->with('success', 'تم حفظ رقم العقد والهاتف والملاحظات. الأقساط المقبوضة لا تُعاد جدولتها.');
         }
 
         DB::transaction(function () use ($request, $lease, $schedules, $payments) {
             $unit = Unit::query()->lockForUpdate()->findOrFail($request->integer('unit_id'));
             PropertyScope::authorizeUnit($unit);
             $busy = $unit->leases()
-                ->where('status', LeaseStatus::Active)
+                ->inForce()
                 ->whereKeyNot($lease->id)
                 ->exists();
 
@@ -221,7 +238,7 @@ class LeaseController extends Controller
                 || bccomp((string) $lease->annual_rent, $annual, 2) !== 0;
 
             $lease->update([
-                ...$request->safe()->except(['annual_rent', 'payment_count', 'instrument', 'checks']),
+                ...$request->safe()->except(['annual_rent', 'payment_count', 'instrument', 'checks', 'tenant_mode', 'tenant', 'tenant_phone']),
                 'annual_rent' => $annual,
                 'payment_count' => $count,
                 'monthly_rent' => $monthly,
@@ -234,6 +251,8 @@ class LeaseController extends Controller
             if ($request->input('instrument') === 'checks') {
                 $payments->recordContractChecks($lease->fresh(), $request->input('checks'));
             }
+
+            $this->saveTenantPhone($request, $lease->fresh());
         });
 
         ActivityLogger::record('updated', 'lease', 'عُدّل '.ActivityLogger::leaseLine($lease));
@@ -252,7 +271,7 @@ class LeaseController extends Controller
     {
         PropertyScope::authorizeLease($lease);
         if ($lease->status === LeaseStatus::Ended) {
-            return back()->with('error', 'العقد منتهٍ بالفعل.');
+            return back()->with('error', 'العقد منتهي بالفعل.');
         }
 
         if (bccomp($lease->overdueAmount(), '0.01', 2) >= 0) {
@@ -344,8 +363,8 @@ class LeaseController extends Controller
         $charge->loadMissing('lease.unit');
         PropertyScope::authorizeProperty($charge->lease->unit?->property_id);
 
-        if ($charge->lease->status !== LeaseStatus::Active) {
-            return back()->with('error', 'لا يمكن تأجيل دفعة على عقد منتهٍ.');
+        if (! $charge->lease->inForce()) {
+            return back()->with('error', 'لا يمكن تأجيل دفعة على عقد منتهي.');
         }
 
         if ($charge->status->value === 'paid') {
@@ -410,6 +429,21 @@ class LeaseController extends Controller
             ])->values()->all();
     }
 
+    private function saveTenantPhone(LeaseRequest $request, Lease $lease): void
+    {
+        if (! $request->exists('tenant_phone')) {
+            return;
+        }
+
+        $phone = trim((string) $request->validated('tenant_phone'));
+        $tenant = $lease->tenant()->first();
+        if ($tenant === null || $tenant->phone === $phone) {
+            return;
+        }
+
+        $tenant->update(['phone' => $phone]);
+    }
+
     /**
      * @return array{0: string, 1: int, 2: string}
      */
@@ -443,8 +477,9 @@ class LeaseController extends Controller
             'payment_count' => (int) ($lease->payment_count ?: 12),
             'has_clearance' => filled($lease->clearance_path),
             'due_day' => $lease->due_day,
-            'status_label' => $lease->status->label(),
-            'active' => $lease->status === LeaseStatus::Active,
+            'status_label' => $lease->statusLabel(),
+            'active' => $lease->inForce(),
+            'closed' => $lease->status === LeaseStatus::Ended,
         ];
     }
 
@@ -454,7 +489,7 @@ class LeaseController extends Controller
         $query = Tenant::query()->orderBy('name');
 
         if ($ids === null) {
-            return $query->get(['id', 'name']);
+            return $query->get(['id', 'name', 'phone']);
         }
 
         $list = $ids === [] ? [0] : $ids;
@@ -462,7 +497,7 @@ class LeaseController extends Controller
         return $query->where(function ($inner) use ($list) {
             $inner->whereDoesntHave('leases')
                 ->orWhereHas('leases.unit', fn ($unit) => $unit->whereIn('property_id', $list));
-        })->get(['id', 'name']);
+        })->get(['id', 'name', 'phone']);
     }
 
     private function unitOptions(?Lease $current = null)
@@ -470,7 +505,7 @@ class LeaseController extends Controller
         return PropertyScope::units(Unit::query())
             ->with([
                 'property',
-                'leases' => fn ($query) => $query->where('status', LeaseStatus::Active),
+                'leases' => fn ($query) => $query->inForce(),
             ])
             ->orderBy('label')
             ->get()

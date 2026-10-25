@@ -188,7 +188,7 @@ class ContractConfirmRequest extends FormRequest
         return [
             'tenant.name.required' => 'اسم المستأجر ناقص.',
             'tenant.national_id.required' => 'رقم الهوية مطلوب للشخص.',
-            'tenant.phone.required' => 'رقم جوال المستأجر ناقص.',
+            'tenant.phone.required' => 'هاتف المستأجر ناقص.',
             'tenant.trade_name.required_if' => 'الاسم التجاري مطلوب للشركة.',
             'tenant.license_number.required_if' => 'رقم الرخصة مطلوب للشركة.',
             'lease.end_date.after' => 'تاريخ النهاية يجب أن يكون بعد البداية.',

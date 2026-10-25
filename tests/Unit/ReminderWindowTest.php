@@ -25,6 +25,9 @@ class ReminderWindowTest extends TestCase
         $this->assertSame('+971501234567', PhoneNumber::e164('+971 50 123 4567'));
         $this->assertSame('+971501234567', PhoneNumber::e164('00971501234567'));
         $this->assertNull(PhoneNumber::digits('123'));
-        $this->assertStringContainsString('أحمد', ReminderWindow::message('أحمد', '100', '2026-12-01', 8));
+        $message = ReminderWindow::message('أحمد', '100', '2026-12-01', 8);
+        $this->assertStringContainsString('أحمد', $message);
+        $this->assertStringContainsString('Reminder: أحمد contract No. 100 ends in 8 days on 2026-12-01.', $message);
+        $this->assertLessThan(strpos($message, 'Reminder:'), strpos($message, 'تذكير:'));
     }
 }

@@ -2,7 +2,6 @@
 
 namespace App\Http\Controllers;
 
-use App\Enums\LeaseStatus;
 use App\Models\Lease;
 use App\Models\Property;
 use App\Models\RentCharge;
@@ -72,8 +71,8 @@ class StatementController extends Controller
             $summary = [
                 'id' => $lease->id,
                 'tenant' => $lease->tenant->name,
-                'status_label' => $lease->status->label(),
-                'active' => $lease->status->value === 'active',
+                'status_label' => $lease->statusLabel(),
+                'active' => $lease->inForce(),
                 'overdue' => $lease->overdueAmount(),
                 'remaining' => $lease->outstandingAmount(),
                 'next_due' => $lease->nextDueDate(),
@@ -82,7 +81,7 @@ class StatementController extends Controller
             ];
             $charges = ChargeRows::make(
                 $lease->charges->sortBy('due_date')->values(),
-                $lease->status === LeaseStatus::Active,
+                $lease->inForce(),
             );
         }
 

@@ -67,11 +67,33 @@ class ReminderWindow
 
     public static function message(string $name, ?string $contract, string $end, int $days): string
     {
+        return self::arabic($name, $contract, $end, $days)."\n".self::english($name, $contract, $end, $days);
+    }
+
+    public static function arabic(string $name, ?string $contract, string $end, int $days): string
+    {
         $number = filled($contract) ? ' رقم '.$contract : '';
         $when = $days < 0
             ? 'انتهى منذ '.abs($days).' يومًا'
             : ($days === 0 ? 'ينتهي اليوم' : 'ينتهي بعد '.$days.' يومًا في '.$end);
 
         return 'تذكير: عقد '.$name.$number.' '.$when.'.';
+    }
+
+    public static function english(string $name, ?string $contract, string $end, int $days): string
+    {
+        $number = filled($contract) ? ' No. '.$contract : '';
+        $when = match (true) {
+            $days < 0 => 'ended '.abs($days).' '.self::days(abs($days)).' ago',
+            $days === 0 => 'ends today',
+            default => 'ends in '.$days.' '.self::days($days).' on '.$end,
+        };
+
+        return 'Reminder: '.$name.' contract'.$number.' '.$when.'.';
+    }
+
+    private static function days(int $count): string
+    {
+        return $count === 1 ? 'day' : 'days';
     }
 }

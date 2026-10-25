@@ -2,7 +2,6 @@
 
 namespace App\Models;
 
-use App\Enums\LeaseStatus;
 use App\Enums\UnitKind;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Model;
@@ -64,6 +63,6 @@ class Unit extends Model
 
     public function activeLease(): ?Lease
     {
-        return $this->leases()->where('status', LeaseStatus::Active)->latest('start_date')->first();
+        return $this->leases()->inForce()->latest('start_date')->first();
     }
 }

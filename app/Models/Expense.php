@@ -7,7 +7,7 @@ use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 
-#[Fillable(['property_id', 'category', 'category_detail', 'title', 'payee', 'amount', 'spent_on', 'notes', 'file_path', 'file_name'])]
+#[Fillable(['property_id', 'unit_id', 'category', 'category_detail', 'title', 'payee', 'amount', 'spent_on', 'notes', 'file_path', 'file_name'])]
 class Expense extends Model
 {
     protected function casts(): array
@@ -22,6 +22,11 @@ class Expense extends Model
     public function property(): BelongsTo
     {
         return $this->belongsTo(Property::class);
+    }
+
+    public function unit(): BelongsTo
+    {
+        return $this->belongsTo(Unit::class);
     }
 
     public function categoryLabel(): string

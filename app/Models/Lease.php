@@ -4,6 +4,7 @@ namespace App\Models;
 
 use App\Enums\LeaseStatus;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
@@ -22,6 +23,29 @@ class Lease extends Model
             'due_day' => 'integer',
             'status' => LeaseStatus::class,
         ];
+    }
+
+    /**
+     * Still running: not closed, and the end date is today or later.
+     *
+     * @param  Builder<Lease>  $query
+     * @return Builder<Lease>
+     */
+    public function scopeInForce(Builder $query): Builder
+    {
+        return $query->where('status', LeaseStatus::Active)
+            ->whereDate('end_date', '>=', today()->toDateString());
+    }
+
+    public function inForce(): bool
+    {
+        return $this->status === LeaseStatus::Active
+            && $this->end_date->toDateString() >= today()->toDateString();
+    }
+
+    public function statusLabel(): string
+    {
+        return $this->inForce() ? LeaseStatus::Active->label() : LeaseStatus::Ended->label();
     }
 
     public function unit(): BelongsTo

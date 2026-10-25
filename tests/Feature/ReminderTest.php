@@ -58,6 +58,13 @@ class ReminderTest extends TestCase
         $lease->tenant->update(['phone' => '12']);
 
         $this->actingAs($admin)
+            ->get('/reminders')
+            ->assertInertia(fn (Assert $page) => $page
+                ->where('reminders.data.0.status', 'missing')
+                ->where('reminders.data.0.status_label', 'الهاتف غير صالح')
+                ->where('reminders.data.0.fix_href', '/tenants/'.$lease->tenant_id.'/edit'));
+
+        $this->actingAs($admin)
             ->post('/reminders/'.$id.'/contacts', ['channel' => 'whatsapp'])
             ->assertSessionHasErrors('phone');
 
@@ -81,6 +88,21 @@ class ReminderTest extends TestCase
         $this->assertSame(1, ReminderContact::query()->count());
     }
 
+    public function test_a_missing_contract_number_points_edit_at_the_lease(): void
+    {
+        $admin = User::factory()->create(['is_admin' => true]);
+        $lease = $this->lease('0501234567', '2026-01-01', '2026-12-31');
+        $lease->update(['contract_number' => null]);
+
+        $this->actingAs($admin)
+            ->get('/reminders')
+            ->assertOk()
+            ->assertInertia(fn (Assert $page) => $page
+                ->where('reminders.data.0.status', 'missing')
+                ->where('reminders.data.0.status_label', 'رقم العقد ناقص')
+                ->where('reminders.data.0.fix_href', '/leases/'.$lease->id.'/edit'));
+    }
+
     public function test_a_user_without_lease_access_cannot_open_reminders(): void
     {
         $user = User::factory()->create([
@@ -98,7 +120,7 @@ class ReminderTest extends TestCase
         $lease = $this->lease('0501234567', '2026-01-01', '2026-12-01', $other);
         $user = User::factory()->create([
             'is_admin' => false,
-            'permissions' => ['leases'],
+            'permissions' => ['reminders'],
             'property_ids' => [$owned->id],
         ]);
 
@@ -127,7 +149,7 @@ class ReminderTest extends TestCase
         $phone = collect($review['fields'])->firstWhere('key', 'phone');
 
         $this->assertSame('missing', $phone['state']);
-        $this->assertTrue(collect($review['notices'])->contains(fn (string $notice) => str_contains($notice, 'رقم جوال المستأجر')));
+        $this->assertTrue(collect($review['notices'])->contains(fn (string $notice) => str_contains($notice, 'هاتف المستأجر')));
         $this->assertSame('warning', collect($review['fields'])->firstWhere('key', 'emirate')['state']);
     }
 

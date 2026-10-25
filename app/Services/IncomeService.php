@@ -114,10 +114,12 @@ class IncomeService
 
     public function expensesBetween(string $start, string $end, ?int $propertyId = null, ?int $unitId = null): string
     {
+        $property = $unitId ? $this->propertyScope(null, $unitId) : $propertyId;
         $sum = Expense::query()
             ->where('spent_on', '>=', $start)
             ->where('spent_on', '<=', $end)
-            ->when($this->propertyScope($propertyId, $unitId), fn ($query, $id) => $query->where('property_id', $id))
+            ->when($unitId, fn ($query) => $query->where('unit_id', $unitId))
+            ->when($property, fn ($query) => $query->where('property_id', $property))
             ->when($this->onlyList(), fn ($query, $ids) => $query->whereIn('property_id', $ids))
             ->sum('amount');
 

@@ -131,7 +131,7 @@ class ReminderController extends Controller
 
         if (! PhoneNumber::valid($reminder->lease->tenant->phone)) {
             throw ValidationException::withMessages([
-                'phone' => 'رقم الجوال ناقص أو غير صالح، ولا يمكن فتح الاتصال.',
+                'phone' => 'الهاتف ناقص أو غير صالح، ولا يمكن فتح الاتصال.',
             ]);
         }
 

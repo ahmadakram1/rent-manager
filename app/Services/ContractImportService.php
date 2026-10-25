@@ -141,7 +141,7 @@ class ContractImportService
             $blockers[] = 'أكثر من عقار على القطعة '.$plot.'. لا يمكن اختيار العقار تلقائيًا.';
         }
         $unit = $property ? $this->matchUnit($property, (string) $draft['unit']['label']) : null;
-        $active = $unit?->leases()->where('status', LeaseStatus::Active)->with('tenant')->first();
+        $active = $unit?->leases()->inForce()->with('tenant')->first();
         $byNumber = Lease::query()->where('contract_number', $contractNumber)->first();
 
         if ($draft['rent_from_total'] ?? false) {
@@ -163,7 +163,7 @@ class ContractImportService
         }
 
         if ($this->expired($draft)) {
-            $blockers[] = 'العقد منتهٍ بتاريخ '.$draft['lease']['end_date'].'. لا يمكن رفع عقد منتهٍ.';
+            $blockers[] = 'العقد منتهي بتاريخ '.$draft['lease']['end_date'].'. لا يمكن رفع عقد منتهي.';
         }
 
         if (! ($draft['known_unit_type'] ?? true)) {
@@ -177,7 +177,7 @@ class ContractImportService
         $mode = 'create';
 
         $sameTenantOnUnit = $tenantMatch && $unit
-            && $unit->leases()->where('tenant_id', $tenantMatch['id'])->where('status', LeaseStatus::Active)->exists();
+            && $unit->leases()->where('tenant_id', $tenantMatch['id'])->inForce()->exists();
 
         if ($byNumber) {
             $blockers[] = 'هذا العقد مرفوع مسبقًا برقم '.$contractNumber.'.';
@@ -271,7 +271,7 @@ class ContractImportService
 
         return [
             ['key' => 'name', 'label' => 'اسم المستأجر', 'state' => $name === '' ? 'missing' : 'valid', 'detail' => ''],
-            ['key' => 'phone', 'label' => 'رقم جوال المستأجر', 'state' => $phone === '' ? 'missing' : (PhoneNumber::valid($phone) ? 'valid' : 'invalid'), 'detail' => ''],
+            ['key' => 'phone', 'label' => 'هاتف المستأجر', 'state' => $phone === '' ? 'missing' : (PhoneNumber::valid($phone) ? 'valid' : 'invalid'), 'detail' => ''],
             ['key' => 'number', 'label' => 'رقم العقد', 'state' => trim($contractNumber) === '' ? 'missing' : 'valid', 'detail' => ''],
             ['key' => 'emirate', 'label' => 'الإمارة', 'state' => $known === null ? 'missing' : ($readable ? 'valid' : 'warning'), 'detail' => $known !== null && ! $readable ? 'الإمارة '.$known->label().' تُحفظ كبيان، ولا يوجد قارئ آلي مخصص لعقودها. راجعها قبل التأكيد.' : ''],
             ['key' => 'start', 'label' => 'تاريخ البداية', 'state' => $start === '' ? 'missing' : 'valid', 'detail' => ''],
@@ -308,7 +308,7 @@ class ContractImportService
 
         if ($this->expired($session['draft'] ?? []) || $this->expired($draft)) {
             throw ValidationException::withMessages([
-                'lease.end_date' => 'العقد منتهٍ. لا يمكن رفع عقد منتهٍ.',
+                'lease.end_date' => 'العقد منتهي. لا يمكن رفع عقد منتهي.',
             ]);
         }
 
@@ -336,7 +336,7 @@ class ContractImportService
             $propertyWasNew = $property->wasRecentlyCreated;
             $unitWasNew = $unit->wasRecentlyCreated;
 
-            if ($unit->leases()->where('status', LeaseStatus::Active)->lockForUpdate()->exists()) {
+            if ($unit->leases()->inForce()->lockForUpdate()->exists()) {
                 throw ValidationException::withMessages([
                     'unit.label' => 'هذه الوحدة عليها عقد ساري.',
                 ]);
@@ -430,7 +430,7 @@ class ContractImportService
         )
             ->limit(4)
             ->get()
-            ->map(fn (Lease $lease) => $lease->unit->placeLine().($lease->status === LeaseStatus::Active ? '' : ' (منتهٍ)'))
+            ->map(fn (Lease $lease) => $lease->unit->placeLine().($lease->status === LeaseStatus::Active ? '' : ' (منتهي)'))
             ->all();
 
         return [

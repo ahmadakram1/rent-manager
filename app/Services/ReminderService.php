@@ -23,7 +23,7 @@ class ReminderService
 
         return LeaseReminder::query()
             ->whereHas('lease', fn ($lease) => PropertyScope::leases($lease))
-            ->with(['lease.tenant', 'lease.unit.property', 'contacts'])
+            ->with(['lease.tenant', 'lease.unit.property'])
             ->get()
             ->map(fn (LeaseReminder $reminder) => $this->present($reminder));
     }
@@ -35,18 +35,29 @@ class ReminderService
             ->where('status', LeaseStatus::Active)
             ->get(['id', 'start_date', 'end_date']);
 
+        if ($leases->isEmpty()) {
+            return;
+        }
+
+        $existing = LeaseReminder::query()
+            ->whereIn('lease_id', $leases->pluck('id'))
+            ->pluck('lease_id')
+            ->flip();
+
         foreach ($leases as $lease) {
-            LeaseReminder::query()->firstOrCreate(
-                ['lease_id' => $lease->id],
-                [
-                    'reminder_on' => ReminderWindow::defaultOn(
-                        $lease->start_date->toDateString(),
-                        $lease->end_date->toDateString(),
-                        $alertDays,
-                    ),
-                    'status' => 'open',
-                ],
-            );
+            if ($existing->has($lease->id)) {
+                continue;
+            }
+
+            LeaseReminder::query()->create([
+                'lease_id' => $lease->id,
+                'reminder_on' => ReminderWindow::defaultOn(
+                    $lease->start_date->toDateString(),
+                    $lease->end_date->toDateString(),
+                    $alertDays,
+                ),
+                'status' => 'open',
+            ]);
         }
     }
 
@@ -60,7 +71,17 @@ class ReminderService
         $today = today()->toDateString();
         $end = $lease->end_date->toDateString();
         $phone = (string) $lease->tenant->phone;
-        $missing = ! filled($lease->tenant->name) || ! filled($lease->contract_number) || ! PhoneNumber::valid($phone);
+        $gaps = [];
+        if (! filled($lease->tenant->name)) {
+            $gaps[] = 'اسم المستأجر ناقص';
+        }
+        if (! filled($lease->contract_number)) {
+            $gaps[] = 'رقم العقد ناقص';
+        }
+        if (! PhoneNumber::valid($phone)) {
+            $gaps[] = trim($phone) === '' ? 'الهاتف ناقص' : 'الهاتف غير صالح';
+        }
+        $missing = $gaps !== [];
         $completed = $reminder->status === 'completed';
         $days = ReminderWindow::daysRemaining($end, $today);
         $status = ReminderWindow::status($end, $today, $completed, $missing);
@@ -88,23 +109,38 @@ class ReminderService
             'reminder_on' => $reminder->reminder_on->toDateString(),
             'days_remaining' => $days,
             'status' => $status,
-            'status_label' => $this->statusLabel($status),
+            'status_label' => $status === 'missing' && $gaps !== [] ? implode('، ', $gaps) : $this->statusLabel($status),
+            'missing_reasons' => $gaps,
+            'tenant_id' => $lease->tenant_id,
+            'fix_href' => $this->fixHref($lease, $gaps),
             'priority' => $priority,
             'priority_label' => $this->priorityLabel($priority),
             'notes' => (string) ($reminder->notes ?? ''),
             'last_contact_at' => $reminder->last_contact_at?->timezone('Asia/Dubai')->format('Y-m-d H:i'),
-            'contacts' => $reminder->contacts
-                ->sortByDesc('id')
-                ->take(8)
-                ->map(fn ($contact) => [
-                    'channel' => $this->channelLabel((string) $contact->channel),
-                    'at' => $contact->created_at?->timezone('Asia/Dubai')->format('Y-m-d H:i'),
-                ])
-                ->values(),
             'lease_status' => $lease->status->value,
             'lease_status_label' => $lease->status->label(),
             'message' => ReminderWindow::message($lease->tenant->name, $lease->contract_number, $end, $days),
         ];
+    }
+
+    /**
+     * @param  array<int, string>  $gaps
+     */
+    private function fixHref(Lease $lease, array $gaps): ?string
+    {
+        if (in_array('اسم المستأجر ناقص', $gaps, true)) {
+            return '/tenants/'.$lease->tenant_id.'/edit';
+        }
+
+        if (in_array('رقم العقد ناقص', $gaps, true)) {
+            return '/leases/'.$lease->id.'/edit';
+        }
+
+        if (in_array('الهاتف ناقص', $gaps, true) || in_array('الهاتف غير صالح', $gaps, true)) {
+            return '/tenants/'.$lease->tenant_id.'/edit';
+        }
+
+        return null;
     }
 
     public function statusLabel(string $status): string
@@ -116,15 +152,6 @@ class ReminderService
             'completed' => 'مكتمل',
             'missing' => 'بيانات ناقصة',
             default => $status,
-        };
-    }
-
-    public function channelLabel(string $channel): string
-    {
-        return match ($channel) {
-            'call' => 'اتصال',
-            'sms' => 'رسالة نصية',
-            default => 'واتساب',
         };
     }
 

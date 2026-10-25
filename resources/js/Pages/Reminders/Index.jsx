@@ -1,4 +1,4 @@
-import { router } from '@inertiajs/react';
+import { Link, router } from '@inertiajs/react';
 import { useState } from 'react';
 import Empty from '../../Components/Empty';
 import ListTable from '../../Components/ListTable';
@@ -108,7 +108,7 @@ export default function Index({ reminders, filters, cards, emirates, types }) {
 
     const choose = (next) => {
         if (!open?.phone_valid) {
-            setError('رقم الجوال ناقص أو غير صالح.');
+            setError('الهاتف ناقص أو غير صالح.');
             return;
         }
         setError('');
@@ -117,7 +117,7 @@ export default function Index({ reminders, filters, cards, emirates, types }) {
 
     const launch = () => {
         if (!open?.phone_valid || !open.tel) {
-            setError('رقم الجوال ناقص أو غير صالح.');
+            setError('الهاتف ناقص أو غير صالح.');
             return;
         }
         if (channel !== 'call' && message.trim() === '') {
@@ -156,7 +156,7 @@ export default function Index({ reminders, filters, cards, emirates, types }) {
 
     return (
         <AppLayout title="التذكيرات">
-            <section className="mb-4 grid grid-cols-2 gap-2 sm:grid-cols-3 md:grid-cols-6">
+            <section className="mb-4 grid grid-cols-2 gap-2 sm:grid-cols-3 xl:grid-cols-6">
                 {[
                     ['total', 'كل التذكيرات', ''],
                     ['due_today', 'مستحق اليوم', 'due_today'],
@@ -202,8 +202,8 @@ export default function Index({ reminders, filters, cards, emirates, types }) {
                     </span>
                 </button>
                 {filtersOpen ? (
-                    <form onSubmit={apply} className="grid gap-3 border-t border-sand-deep/80 p-4 sm:grid-cols-2 lg:grid-cols-3">
-                        <input className={input} value={values.q} onChange={(event) => setValues({ ...values, q: event.target.value })} placeholder="اسم المستأجر أو الجوال" aria-label="بحث بالاسم أو الجوال" />
+                    <form onSubmit={apply} className="grid grid-cols-1 gap-3 border-t border-sand-deep/80 p-4 md:grid-cols-2 xl:grid-cols-3 [&>*]:min-w-0">
+                        <input className={input} value={values.q} onChange={(event) => setValues({ ...values, q: event.target.value })} placeholder="اسم المستأجر أو الهاتف" aria-label="بحث بالاسم أو الهاتف" />
                         <input className={input} value={values.contract} onChange={(event) => setValues({ ...values, contract: event.target.value })} placeholder="رقم العقد" aria-label="رقم العقد" />
                         <select className={input} value={values.emirate} onChange={(event) => setValues({ ...values, emirate: event.target.value })} aria-label="الإمارة">
                             <option value="">كل الإمارات</option>
@@ -219,19 +219,19 @@ export default function Index({ reminders, filters, cards, emirates, types }) {
                         <select className={input} value={values.lease_status} onChange={(event) => setValues({ ...values, lease_status: event.target.value })} aria-label="حالة العقد">
                             <option value="">كل العقود</option>
                             <option value="active">ساري</option>
-                            <option value="ended">منتهٍ</option>
+                            <option value="ended">منتهي</option>
                         </select>
-                        <label className="min-w-0 text-xs text-muted">نهاية العقد من
-                            <input type="date" className={`${input} mt-1 max-w-full`} value={values.expiry_from} onChange={(event) => setValues({ ...values, expiry_from: event.target.value })} />
+                        <label className="block min-w-0 text-xs text-muted">نهاية العقد من
+                            <input type="date" className={`${input} mt-1 w-full min-w-0 max-w-full`} value={values.expiry_from} onChange={(event) => setValues({ ...values, expiry_from: event.target.value })} />
                         </label>
-                        <label className="min-w-0 text-xs text-muted">نهاية العقد إلى
-                            <input type="date" className={`${input} mt-1 max-w-full`} value={values.expiry_to} onChange={(event) => setValues({ ...values, expiry_to: event.target.value })} />
+                        <label className="block min-w-0 text-xs text-muted">نهاية العقد إلى
+                            <input type="date" className={`${input} mt-1 w-full min-w-0 max-w-full`} value={values.expiry_to} onChange={(event) => setValues({ ...values, expiry_to: event.target.value })} />
                         </label>
-                        <label className="min-w-0 text-xs text-muted">تاريخ التذكير من
-                            <input type="date" className={`${input} mt-1 max-w-full`} value={values.reminder_from} onChange={(event) => setValues({ ...values, reminder_from: event.target.value })} />
+                        <label className="block min-w-0 text-xs text-muted">تاريخ التذكير من
+                            <input type="date" className={`${input} mt-1 w-full min-w-0 max-w-full`} value={values.reminder_from} onChange={(event) => setValues({ ...values, reminder_from: event.target.value })} />
                         </label>
-                        <label className="min-w-0 text-xs text-muted">تاريخ التذكير إلى
-                            <input type="date" className={`${input} mt-1 max-w-full`} value={values.reminder_to} onChange={(event) => setValues({ ...values, reminder_to: event.target.value })} />
+                        <label className="block min-w-0 text-xs text-muted">تاريخ التذكير إلى
+                            <input type="date" className={`${input} mt-1 w-full min-w-0 max-w-full`} value={values.reminder_to} onChange={(event) => setValues({ ...values, reminder_to: event.target.value })} />
                         </label>
                         <select className={input} value={values.priority} onChange={(event) => setValues({ ...values, priority: event.target.value })} aria-label="الأولوية">
                             <option value="">كل الأولويات</option>
@@ -248,7 +248,7 @@ export default function Index({ reminders, filters, cards, emirates, types }) {
                             <option value="asc">تصاعدي</option>
                             <option value="desc">تنازلي</option>
                         </select>
-                        <div className="flex flex-wrap gap-2 sm:col-span-2 lg:col-span-3">
+                        <div className="flex flex-wrap gap-2 md:col-span-2 xl:col-span-3">
                             <button className={btn} type="submit">تطبيق التصفية</button>
                             <button className={btnOutline} type="button" onClick={clear}>مسح التصفية</button>
                         </div>
@@ -258,20 +258,27 @@ export default function Index({ reminders, filters, cards, emirates, types }) {
 
             {reminders.data.length === 0 ? <Empty title="لا توجد تذكيرات مطابقة." /> : (
                 <ListTable
-                    columns={['المستأجر', 'الجوال', 'العقد', 'ينتهي', 'المتبقي', 'الحالة', '']}
+                    wideAt={768}
+                    columns={['المستأجر', 'الهاتف', 'العقد', 'ينتهي', 'المتبقي', 'الحالة', '']}
                     rows={reminders.data.map((row) => {
-                        const status = <span className={`inline-flex rounded-full px-2.5 py-1 text-xs font-medium ${tone[row.status] || tone.upcoming}`}>{row.status_label}</span>;
+                        const status = row.status === 'missing'
+                            ? <span className="block max-w-48 text-xs font-medium leading-5 text-clay">{row.status_label}</span>
+                            : <span className={`inline-flex rounded-full px-2.5 py-1 text-xs font-medium ${tone[row.status] || tone.upcoming}`}>{row.status_label}</span>;
                         const actions = (
                             <>
                                 <button type="button" className={btn} onClick={() => openRemind(row)}>تذكير</button>
-                                <button type="button" className={btnOutline} onClick={() => setEditing({ id: row.id, reminder_on: row.reminder_on, priority: row.priority, notes: row.notes })}>تعديل</button>
+                                {row.fix_href ? (
+                                    <Link href={row.fix_href} className={btnOutline}>تعديل</Link>
+                                ) : (
+                                    <button type="button" className={btnOutline} onClick={() => setEditing({ id: row.id, reminder_on: row.reminder_on, priority: row.priority, notes: row.notes })}>تعديل</button>
+                                )}
                             </>
                         );
 
                         return {
                             id: row.id,
                             primary: row.tenant,
-                            secondary: row.phone || 'بدون جوال',
+                            secondary: row.phone || 'بدون هاتف',
                             details: [
                                 { label: 'العقد', value: row.contract_number || 'بدون رقم' },
                                 { label: 'ينتهي', value: formatDate(row.end_date) },

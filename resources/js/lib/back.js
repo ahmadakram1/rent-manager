@@ -129,7 +129,7 @@ export function fallbackFor(path) {
     }
 
     if (path.startsWith('/receipts')) {
-        return '/collections';
+        return '/receipts';
     }
 
     if (path.includes('/statement')) {

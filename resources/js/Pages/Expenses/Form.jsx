@@ -6,10 +6,11 @@ import AppLayout from '../../Layouts/AppLayout';
 import { formatAmountInput, plainAmount } from '../../lib/moneyInput';
 import { btn, input, panel } from '../../lib/ui';
 
-export default function Form({ expense, categories, properties, selected_property, today }) {
+export default function Form({ expense, categories, properties, units = [], selected_property, today }) {
     const editing = Boolean(expense?.id);
     const form = useForm({
         property_id: expense?.property_id || selected_property || '',
+        unit_id: expense?.unit_id || '',
         category: expense?.category || 'maintenance',
         category_detail: expense?.category_detail || '',
         title: expense?.title || '',
@@ -19,6 +20,8 @@ export default function Form({ expense, categories, properties, selected_propert
         notes: expense?.notes || '',
         file: null,
     });
+
+    const propertyUnits = units.filter((unit) => String(unit.property_id) === String(form.data.property_id));
 
     const submit = (event) => {
         event.preventDefault();
@@ -34,16 +37,31 @@ export default function Form({ expense, categories, properties, selected_propert
     return (
         <AppLayout title={editing ? 'تعديل المصروف' : 'مصروف جديد'}>
             <form onSubmit={submit} className={panel}>
-                <p className="help">هذا السجل لمصروفات المالك على العقار، لا لفواتير الوحدة على المستأجر.</p>
+                <p className="help">مصروف المالك. اترك الوحدة فارغة ليُحسب على العقار كامل، أو اختر وحدة من وحدات هذا العقار.</p>
                 <div className="grid gap-4 md:grid-cols-2">
                 <Field label="العقار" required error={form.errors.property_id}>
                     <PropertySelect
                         properties={properties}
                         value={form.data.property_id}
-                        onChange={(id) => form.setData('property_id', id)}
+                        onChange={(id) => form.setData({ ...form.data, property_id: id, unit_id: '' })}
                         placeholder="اختر العقار"
                         emptyLabel="اختر العقار"
                     />
+                </Field>
+                <Field label="الوحدة" error={form.errors.unit_id}>
+                    <select
+                        className={input}
+                        value={form.data.unit_id}
+                        disabled={!form.data.property_id}
+                        onChange={(event) => form.setData('unit_id', event.target.value)}
+                    >
+                        <option value="">{form.data.property_id ? 'على العقار كامل' : 'اختر العقار أولًا'}</option>
+                        {propertyUnits.map((unit) => (
+                            <option key={unit.id} value={unit.id}>
+                                {unit.label}
+                            </option>
+                        ))}
+                    </select>
                 </Field>
                 <Field label="التصنيف" required error={form.errors.category}>
                     <select className={input} value={form.data.category} onChange={(event) => form.setData('category', event.target.value)}>

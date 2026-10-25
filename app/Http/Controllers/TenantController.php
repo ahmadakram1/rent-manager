@@ -2,7 +2,6 @@
 
 namespace App\Http\Controllers;
 
-use App\Enums\LeaseStatus;
 use App\Enums\TenantKind;
 use App\Exceptions\EmiratesIdException;
 use App\Http\Requests\TenantRequest;
@@ -154,7 +153,7 @@ class TenantController extends Controller
                 'property' => $lease->unit->property->name,
                 'unit' => $lease->unit->label,
                 'place' => $lease->unit->placeLine(),
-                'status_label' => $lease->status->label(),
+                'status_label' => $lease->statusLabel(),
                 'start_date' => $lease->start_date->toDateString(),
                 'end_date' => $lease->end_date->toDateString(),
                 'monthly_rent' => (string) $lease->monthly_rent,
@@ -181,7 +180,7 @@ class TenantController extends Controller
                 'nationality' => $tenant->nationality,
                 'unified_number' => $tenant->unified_number,
                 'notes' => $tenant->notes,
-                'unit_id' => $tenant->leases()->where('status', LeaseStatus::Active)->latest('start_date')->value('unit_id'),
+                'unit_id' => $tenant->leases()->inForce()->latest('start_date')->value('unit_id'),
                 'documents' => $tenant->documents->map(fn (TenantDocument $document) => [
                     'id' => $document->id,
                     'title' => $document->title,
@@ -207,7 +206,7 @@ class TenantController extends Controller
     public function destroy(Tenant $tenant): RedirectResponse
     {
         PropertyScope::authorizeTenant($tenant);
-        if ($tenant->leases()->where('status', LeaseStatus::Active)->exists()) {
+        if ($tenant->leases()->inForce()->exists()) {
             return back()->with('error', 'لا يمكن حذف مستأجر لديه عقد ساري.');
         }
 
@@ -244,7 +243,7 @@ class TenantController extends Controller
     {
         $currentUnitIds = $tenant
             ? $tenant->leases()
-                ->where('status', LeaseStatus::Active)
+                ->inForce()
                 ->pluck('unit_id')
                 ->map(fn ($id) => (int) $id)
                 ->all()
@@ -253,7 +252,7 @@ class TenantController extends Controller
         return PropertyScope::units(Unit::query())
             ->with([
                 'property:id,name',
-                'leases' => fn ($query) => $query->where('status', LeaseStatus::Active)->latest('start_date'),
+                'leases' => fn ($query) => $query->inForce()->latest('start_date'),
             ])
             ->get()
             ->filter(function (Unit $unit) use ($currentUnitIds) {

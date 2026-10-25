@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react';
 
-function useWideScreen() {
-    const query = '(min-width: 1024px)';
+function useWideScreen(minWidth) {
+    const query = `(min-width: ${minWidth}px)`;
     const [wide, setWide] = useState(() => (typeof window === 'undefined' ? false : window.matchMedia(query).matches));
 
     useEffect(() => {
@@ -11,7 +11,7 @@ function useWideScreen() {
         media.addEventListener('change', onChange);
 
         return () => media.removeEventListener('change', onChange);
-    }, []);
+    }, [query]);
 
     return wide;
 }
@@ -34,8 +34,8 @@ function node(value) {
     return typeof value === 'function' ? value() : value;
 }
 
-export default function ListTable({ columns, rows, headClass = 'bg-pine text-paper' }) {
-    const wide = useWideScreen();
+export default function ListTable({ columns, rows, headClass = 'bg-pine text-paper', wideAt = 1024 }) {
+    const wide = useWideScreen(wideAt);
     const [openId, setOpenId] = useState(null);
 
     if (wide) {
