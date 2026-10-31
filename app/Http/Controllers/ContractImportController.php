@@ -130,7 +130,7 @@ class ContractImportController extends Controller
             abort(404);
         }
 
-        return Storage::disk('local')->response($path, 'contract-'.$lease->contract_number.'.pdf', [
+        return Storage::disk('local')->download($path, 'contract-'.$lease->contract_number.'.pdf', [
             'Content-Type' => 'application/pdf',
         ]);
     }

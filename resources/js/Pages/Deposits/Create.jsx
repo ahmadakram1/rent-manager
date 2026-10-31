@@ -1,8 +1,7 @@
 import { useForm } from '@inertiajs/react';
 import AmountInput from '../../Components/AmountInput';
 import Field from '../../Components/Field';
-import PayerSignField from '../../Components/PayerSignField';
-import SignaturePad from '../../Components/SignaturePad';
+import CollectionSignatures from '../../Components/CollectionSignatures';
 import AppLayout from '../../Layouts/AppLayout';
 import { plainAmount } from '../../lib/moneyInput';
 import { btn, btnDanger, btnLight, input, panel } from '../../lib/ui';
@@ -117,12 +116,14 @@ export default function Create({ lease, methods, banks = [], today, signatures_o
                 <Field label="ملاحظات" error={form.errors.notes}>
                     <textarea className={input} rows="2" value={form.data.notes} onChange={(event) => form.setData('notes', event.target.value)} />
                 </Field>
-                <div className="grid gap-4 lg:grid-cols-3">
-                    <PayerSignField form={form} optional={signatures_optional} />
-                    <SignaturePad label="توقيع المستلم" error={form.errors.receiver_signature} onChange={(value) => form.setData('receiver_signature', value)} />
-                    <SignaturePad optional={signatures_optional} label="توقيع المحاسب" error={form.errors.accountant_signature} onChange={(value) => form.setData('accountant_signature', value)} />
-                </div>
-                <button className={btn} disabled={form.processing}>حفظ سند التأمين</button>
+                <CollectionSignatures form={form} optional={signatures_optional} />
+                <button className={btn} disabled={form.processing}>
+                    {form.processing
+                        ? 'جارٍ الحفظ…'
+                        : form.data.payer_sign_mode === 'link'
+                          ? 'حفظ السند وإظهار رابط التوقيع'
+                          : 'حفظ سند التأمين'}
+                </button>
             </form>
         </AppLayout>
     );

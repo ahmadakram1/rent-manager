@@ -45,7 +45,7 @@ class FileController extends Controller
     {
         $safe = $this->storedPath($path);
 
-        return Storage::disk('local')->response($safe, $this->downloadName($name, $safe));
+        return Storage::disk('local')->download($safe, $this->downloadName($name, $safe));
     }
 
     private function send(?string $path, ?string $name): StreamedResponse

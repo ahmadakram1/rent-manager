@@ -1,4 +1,5 @@
 import Field from '../../Components/Field';
+import FileShare from '../../Components/FileShare';
 import Money from '../../Components/Money';
 import PropertySelect from '../../Components/PropertySelect';
 import AppLayout from '../../Layouts/AppLayout';
@@ -80,9 +81,9 @@ function PrintPdf({ href, name, disabled }) {
     }
 
     return (
-        <a className={className} href={href} download={name}>
+        <FileShare href={href} name={name} className={className}>
             {body}
-        </a>
+        </FileShare>
     );
 }
 

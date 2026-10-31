@@ -2,8 +2,7 @@ import { useForm } from '@inertiajs/react';
 import AmountInput from '../../Components/AmountInput';
 import Field from '../../Components/Field';
 import Money from '../../Components/Money';
-import PayerSignField from '../../Components/PayerSignField';
-import SignaturePad from '../../Components/SignaturePad';
+import CollectionSignatures from '../../Components/CollectionSignatures';
 import AppLayout from '../../Layouts/AppLayout';
 import { formatDate } from '../../lib/format';
 import { amountBefore, amountCents, amountWithinRemaining, formatAmountInput, plainAmount } from '../../lib/moneyInput';
@@ -143,13 +142,13 @@ export default function Cash({ check, today, signatures_optional }) {
                 <Field label="ملاحظات" error={form.errors.notes}>
                     <textarea className={input} rows="2" value={form.data.notes} onChange={(event) => form.setData('notes', event.target.value)} />
                 </Field>
-                <div className="grid gap-4 lg:grid-cols-3">
-                    <PayerSignField form={form} optional={signatures_optional} />
-                    <SignaturePad label="توقيع المستلم" error={form.errors.receiver_signature} onChange={(value) => form.setData('receiver_signature', value)} />
-                    <SignaturePad optional={signatures_optional} label="توقيع المحاسب" error={form.errors.accountant_signature} onChange={(value) => form.setData('accountant_signature', value)} />
-                </div>
+                <CollectionSignatures form={form} optional={signatures_optional} />
                 <button className={btn} disabled={form.processing}>
-                    {form.processing ? 'جارٍ إصدار السند…' : 'إصدار سند القبض'}
+                    {form.processing
+                        ? 'جارٍ إصدار السند…'
+                        : form.data.payer_sign_mode === 'link'
+                          ? 'إصدار السند وإظهار رابط التوقيع'
+                          : 'إصدار سند القبض'}
                 </button>
             </form>
         </AppLayout>

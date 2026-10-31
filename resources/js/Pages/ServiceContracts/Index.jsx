@@ -1,5 +1,6 @@
 import { Link, router } from '@inertiajs/react';
 import Empty from '../../Components/Empty';
+import FileShare from '../../Components/FileShare';
 import ListTable from '../../Components/ListTable';
 import Money from '../../Components/Money';
 import Pager from '../../Components/Pager';
@@ -44,9 +45,9 @@ export default function Index({ contracts }) {
                                     طباعة
                                 </a>
                                 {contract.has_file ? (
-                                    <a href={`/service-contracts/${contract.id}/file`} target="_blank" rel="noreferrer" className={btnOutline}>
-                                        عرض الملف
-                                    </a>
+                                    <FileShare href={`/service-contracts/${contract.id}/file`} className={btnOutline}>
+                                        حفظ الملف
+                                    </FileShare>
                                 ) : null}
                                 {contract.payment_due ? (
                                     <button type="button" className={btn} onClick={() => router.post(`/service-contracts/${contract.id}/settle`)}>

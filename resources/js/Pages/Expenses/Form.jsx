@@ -1,5 +1,6 @@
 import { useForm } from '@inertiajs/react';
 import AmountInput from '../../Components/AmountInput';
+import FileShare from '../../Components/FileShare';
 import Field from '../../Components/Field';
 import PropertySelect from '../../Components/PropertySelect';
 import AppLayout from '../../Layouts/AppLayout';
@@ -94,7 +95,7 @@ export default function Form({ expense, categories, properties, units = [], sele
                 </div>
                 <Field label="مرفق الفاتورة" error={form.errors.file}>
                     <input type="file" accept=".pdf,image/*" className={input} onChange={(event) => form.setData('file', event.target.files?.[0] || null)} />
-                    {expense?.has_file ? <a className="mt-2 inline-block text-sm text-pine" href={`/expenses/${expense.id}/file`} target="_blank" rel="noreferrer">عرض الملف</a> : null}
+                    {expense?.has_file ? <FileShare className="mt-2 inline-block text-sm font-semibold text-pine" href={`/expenses/${expense.id}/file`}>حفظ الملف</FileShare> : null}
                 </Field>
                 <Field label="ملاحظات" error={form.errors.notes}>
                     <textarea className={input} rows="3" value={form.data.notes} onChange={(event) => form.setData('notes', event.target.value)} />

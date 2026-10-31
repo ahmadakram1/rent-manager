@@ -1,5 +1,6 @@
 import { useForm } from '@inertiajs/react';
 import AmountInput from '../../Components/AmountInput';
+import FileShare from '../../Components/FileShare';
 import Field from '../../Components/Field';
 import PropertySelect from '../../Components/PropertySelect';
 import AppLayout from '../../Layouts/AppLayout';
@@ -70,7 +71,7 @@ export default function Form({ contract, properties }) {
                 {editing && contract.payment_settled ? <p className="font-bold text-pine">دُفع هذا الاستحقاق. تغيير التاريخ يعيد فتحه.</p> : null}
                 <Field label="مرفق العقد" error={form.errors.file}>
                     <input type="file" accept=".pdf,image/*" className={input} onChange={(event) => form.setData('file', event.target.files?.[0] || null)} />
-                    {contract?.has_file ? <a className="mt-2 inline-block text-sm text-pine" href={`/service-contracts/${contract.id}/file`} target="_blank" rel="noreferrer">عرض الملف</a> : null}
+                    {contract?.has_file ? <FileShare className="mt-2 inline-block text-sm font-semibold text-pine" href={`/service-contracts/${contract.id}/file`}>حفظ الملف</FileShare> : null}
                 </Field>
                 <Field label="ملاحظات" error={form.errors.notes}>
                     <textarea className={input} rows="3" value={form.data.notes} onChange={(event) => form.setData('notes', event.target.value)} />

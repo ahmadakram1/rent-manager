@@ -1,3 +1,4 @@
+import FileShare from './FileShare';
 import { btnOutline } from '../lib/ui';
 
 function fileKind(name) {
@@ -26,9 +27,9 @@ export default function Attachment({ title, name, href }) {
                     {name}
                 </p>
             </div>
-            <a href={href} target="_blank" rel="noreferrer" className={`${btnOutline} shrink-0 self-start`}>
-                عرض
-            </a>
+            <FileShare href={href} name={name} className={`${btnOutline} shrink-0 self-start`}>
+                حفظ الملف
+            </FileShare>
         </div>
     );
 }

@@ -1,5 +1,6 @@
 import { useForm } from '@inertiajs/react';
 import { useState } from 'react';
+import FileShare from '../../Components/FileShare';
 import Money from '../../Components/Money';
 import SignaturePad from '../../Components/SignaturePad';
 import AppLayout from '../../Layouts/AppLayout';
@@ -175,7 +176,7 @@ export default function Show({ receipt, sign }) {
                         </article>
                         {sign ? (
                             <article className="rounded-2xl border border-sand-deep bg-sand/40 p-4">
-                                <p className="text-base font-extrabold">2. يوقّع من الرابط</p>
+                                <p className="text-base font-extrabold">2. رابط التوقيع — هنا يننسخ أو يُرسل واتساب</p>
                                 <SignLink receipt={receipt} sign={sign} />
                             </article>
                         ) : null}
@@ -198,9 +199,9 @@ export default function Show({ receipt, sign }) {
                     <a href={`/receipts/${receipt.id}/print`} target="_blank" rel="noopener" className={btnOutline}>
                         طباعة
                     </a>
-                    <a href={`/receipts/${receipt.id}/download`} className={btnOutline}>
-                        تنزيل السند
-                    </a>
+                    <FileShare href={`/receipts/${receipt.id}/download`} name={`سند-قبض-${receipt.number}.pdf`} className={btnOutline}>
+                        حفظ السند
+                    </FileShare>
                 </div>
             </article>
         </AppLayout>

@@ -1,5 +1,6 @@
 import { Link, router, usePage } from '@inertiajs/react';
 import Empty from '../../Components/Empty';
+import FileShare from '../../Components/FileShare';
 import ListTable from '../../Components/ListTable';
 import Money from '../../Components/Money';
 import PropertySelect from '../../Components/PropertySelect';
@@ -263,6 +264,9 @@ export default function Index({ due_month, overdue, checks, receipts, filters = 
                                 <a href={`/receipts/${receipt.id}/print`} target="_blank" rel="noopener" className={btnOutline}>
                                     طباعة
                                 </a>
+                                <FileShare href={`/receipts/${receipt.id}/download`} name={`سند-قبض-${receipt.number}.pdf`} className={btnOutline}>
+                                    حفظ السند
+                                </FileShare>
                             </>
                         );
 

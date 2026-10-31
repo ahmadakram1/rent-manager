@@ -1,6 +1,7 @@
 import { Link, router } from '@inertiajs/react';
 import { useEffect, useState } from 'react';
 import EarlyDueMarker from '../../Components/EarlyDueMarker';
+import FileShare from '../../Components/FileShare';
 import Money from '../../Components/Money';
 import AppLayout from '../../Layouts/AppLayout';
 import { formatDate } from '../../lib/format';
@@ -72,9 +73,9 @@ export default function Show({ lease, charges, deposits = [], contract_checks = 
             {lease.notes ? <p className="mt-3">{lease.notes}</p> : null}
             <div className="mt-4 flex flex-wrap gap-3">
                 {lease.has_contract ? (
-                    <a href={`/leases/${lease.id}/contract`} className={btnLight} target="_blank" rel="noreferrer">
+                    <FileShare href={`/leases/${lease.id}/contract`} name={`عقد-${lease.contract_number || lease.id}.pdf`} className={btnLight}>
                         ملف العقد
-                    </a>
+                    </FileShare>
                 ) : null}
                 <Link href={`/leases/${lease.id}/edit`} className={btnLight}>
                     تعديل
@@ -136,7 +137,7 @@ export default function Show({ lease, charges, deposits = [], contract_checks = 
                     </button>
                 )}
                 {lease.has_clearance ? (
-                    <a href={`/leases/${lease.id}/clearance`} className={btnOutline}>براءة الذمة</a>
+                    <FileShare href={`/leases/${lease.id}/clearance`} name="براءة-ذمة" className={btnOutline}>براءة الذمة</FileShare>
                 ) : null}
             </div>
             <section className="mt-5 rounded-2xl border border-sand-deep/80 bg-paper p-4">

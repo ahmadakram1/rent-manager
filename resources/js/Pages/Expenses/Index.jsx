@@ -1,5 +1,6 @@
 import { Link, router } from '@inertiajs/react';
 import Empty from '../../Components/Empty';
+import FileShare from '../../Components/FileShare';
 import ListTable from '../../Components/ListTable';
 import Money from '../../Components/Money';
 import Pager from '../../Components/Pager';
@@ -93,9 +94,9 @@ export default function Index({ expenses, filters, properties, years = [], month
                                     طباعة
                                 </a>
                                 {expense.has_file ? (
-                                    <a href={`/expenses/${expense.id}/file`} target="_blank" rel="noreferrer" className={btnOutline}>
-                                        عرض الملف
-                                    </a>
+                                    <FileShare href={`/expenses/${expense.id}/file`} className={btnOutline}>
+                                        حفظ الملف
+                                    </FileShare>
                                 ) : null}
                                 <button
                                     type="button"
