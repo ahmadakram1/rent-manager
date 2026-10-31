@@ -366,7 +366,7 @@ export default function Review({ token, draft, review, property_kinds, unit_kind
                             <input dir="ltr" className={`${input} text-end`} disabled value={form.data.lease.monthly_rent || ''} readOnly />
                         </Field>
                     </div>
-                    <p className="help">الإيجار السنوي يُقسَّم على عدد الدفعات من ١ إلى ١٢. آخر دفعة تأخذ فرق التقريب.</p>
+                    <p className="help">الإيجار السنوي يُقسَّم على عدد الدفعات من 1 إلى 12. آخر دفعة تأخذ فرق التقريب.</p>
                     {!locked ? (
                         <Field label="طريقة الدفعات" required error={form.errors.instrument}>
                             <div className="grid gap-2 sm:grid-cols-2">

@@ -13,7 +13,7 @@ export default function Index({ contracts }) {
 
     return (
         <AppLayout title="عقود الخدمات">
-            <p className="help mb-2 lg:-mt-4">مثل المصعد أو الدفاع المدني. حدد البداية والنهاية، ويظهر تنبيه قبل ٣٠ يومًا.</p>
+            <p className="help mb-2 lg:-mt-4">مثل المصعد أو الدفاع المدني. حدد البداية والنهاية، ويظهر تنبيه قبل 30 يومًا.</p>
             <Link href="/service-contracts/create" className={`${btn} mb-4`}>
                 عقد خدمة جديد
             </Link>

@@ -1,6 +1,7 @@
 import { useForm } from '@inertiajs/react';
 import AmountInput from '../../Components/AmountInput';
 import Field from '../../Components/Field';
+import PayerSignField from '../../Components/PayerSignField';
 import SignaturePad from '../../Components/SignaturePad';
 import AppLayout from '../../Layouts/AppLayout';
 import { plainAmount } from '../../lib/moneyInput';
@@ -15,6 +16,9 @@ export default function Create({ lease, methods, banks = [], today, signatures_o
         paid_on: today,
         notes: '',
         checks: [{ ...emptyCheck }],
+        payer_sign_mode: 'pad',
+        sign_duration: '24h',
+        sign_until: '',
         payer_signature: '',
         receiver_signature: '',
         accountant_signature: '',
@@ -26,7 +30,7 @@ export default function Create({ lease, methods, banks = [], today, signatures_o
 
     const submit = (event) => {
         event.preventDefault();
-        const missingPayer = !signatures_optional && !form.data.payer_signature;
+        const missingPayer = !signatures_optional && form.data.payer_sign_mode !== 'link' && !form.data.payer_signature;
         const missingAccountant = !signatures_optional && !form.data.accountant_signature;
         if (missingPayer || !form.data.receiver_signature || missingAccountant) {
             if (missingPayer) form.setError('payer_signature', 'توقيع المستأجر مطلوب.');
@@ -114,7 +118,7 @@ export default function Create({ lease, methods, banks = [], today, signatures_o
                     <textarea className={input} rows="2" value={form.data.notes} onChange={(event) => form.setData('notes', event.target.value)} />
                 </Field>
                 <div className="grid gap-4 lg:grid-cols-3">
-                    <SignaturePad optional={signatures_optional} label="توقيع المستأجر" error={form.errors.payer_signature} onChange={(value) => form.setData('payer_signature', value)} />
+                    <PayerSignField form={form} optional={signatures_optional} />
                     <SignaturePad label="توقيع المستلم" error={form.errors.receiver_signature} onChange={(value) => form.setData('receiver_signature', value)} />
                     <SignaturePad optional={signatures_optional} label="توقيع المحاسب" error={form.errors.accountant_signature} onChange={(value) => form.setData('accountant_signature', value)} />
                 </div>

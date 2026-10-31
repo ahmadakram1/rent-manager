@@ -92,9 +92,9 @@ function SignLink({ receipt, sign }) {
                         <label className="block text-sm font-bold">
                             مدة الرابط
                             <select className={`${input} mt-1 min-h-11`} value={form.data.duration} onChange={(event) => form.setData('duration', event.target.value)}>
-                                <option value="24h">٢٤ ساعة</option>
-                                <option value="3d">٣ أيام</option>
-                                <option value="7d">٧ أيام</option>
+                                <option value="24h">24 ساعة</option>
+                                <option value="3d">3 أيام</option>
+                                <option value="7d">7 أيام</option>
                                 <option value="until">حتى تاريخ أحدده</option>
                             </select>
                         </label>
@@ -135,6 +135,9 @@ export default function Show({ receipt, sign }) {
         <AppLayout title={`سند ${receipt.number}`}>
             <article className="rounded-2xl bg-paper p-3 md:rounded-3xl md:p-6">
                 <p className="text-sm font-bold text-leaf">{receipt.title || 'سند قبض'}</p>
+                {receipt.awaiting_approval ? (
+                    <p className="mt-3 rounded-xl bg-sand px-3 py-2 text-sm font-bold text-warn">قيد الإنتظار. هذا الكاش لم يدخل الحساب بعد، ويدخله اعتماد المشرف.</p>
+                ) : null}
                 <p className="mt-1 font-extrabold text-2xl text-pine md:mt-2 md:text-4xl">
                     <Money value={receipt.amount} />
                 </p>
@@ -162,7 +165,7 @@ export default function Show({ receipt, sign }) {
                     <p className="mt-1 text-sm leading-6 text-muted">طريقة واحدة تكفي. إذا كان الشخص موجودًا يوقّع في المربع، وإذا كان بعيدًا أرسل له الرابط.</p>
                     <div className="mt-4 grid items-start gap-4 @5xl:grid-cols-2">
                         <article className="rounded-2xl border border-sand-deep bg-sand/40 p-4">
-                            <p className="text-base font-extrabold">١. يوقّع الآن</p>
+                            <p className="text-base font-extrabold">1. يوقّع الآن</p>
                             <p className="mt-1 text-sm leading-6 text-muted">ارسم التوقيع في المربع، ثم احفظه على السند.</p>
                             {receipt.signatures.includes('payer') ? (
                                 <img src={`/receipts/${receipt.id}/signature/payer`} alt={signatureLabel.payer} className="mt-4 h-52 w-full rounded-2xl border border-sand-deep bg-white object-contain sm:h-64" />
@@ -172,7 +175,7 @@ export default function Show({ receipt, sign }) {
                         </article>
                         {sign ? (
                             <article className="rounded-2xl border border-sand-deep bg-sand/40 p-4">
-                                <p className="text-base font-extrabold">٢. يوقّع من الرابط</p>
+                                <p className="text-base font-extrabold">2. يوقّع من الرابط</p>
                                 <SignLink receipt={receipt} sign={sign} />
                             </article>
                         ) : null}

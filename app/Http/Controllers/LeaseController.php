@@ -59,7 +59,10 @@ class LeaseController extends Controller
             ],
             'properties' => PropertyScope::properties(Property::query())->orderBy('name')->get(['id', 'name']),
             'leases' => [
-                'data' => $leases->getCollection()->map(fn (Lease $lease) => $this->card($lease))->values(),
+                'data' => $leases->getCollection()->map(fn (Lease $lease) => [
+                    ...$this->card($lease),
+                    'remaining' => $lease->inForce() ? '0.00' : $lease->outstandingAmount(),
+                ])->values(),
                 'prev' => $leases->previousPageUrl(),
                 'next' => $leases->nextPageUrl(),
                 'current' => $leases->currentPage(),
@@ -162,6 +165,51 @@ class LeaseController extends Controller
                 ->values(),
             'charges' => ChargeRows::make($lease->charges->sortBy('due_date')->values(), $lease->inForce()),
             'contract_checks' => $this->contractChecks($lease),
+        ]);
+    }
+
+    public function renew(Lease $lease): Response|RedirectResponse
+    {
+        PropertyScope::authorizeLease($lease);
+        $lease->load(['tenant', 'unit.property']);
+
+        if ($lease->inForce()) {
+            return redirect()->route('leases.show', $lease)->with('error', 'العقد ما زال ساريًا.');
+        }
+
+        if ($lease->unit->leases()->inForce()->exists()) {
+            return redirect()->route('leases.index')->with('error', 'الوحدة عليها عقد ساري، ولا يمكن تجديد هذا العقد فوقه.');
+        }
+
+        $start = $lease->end_date->copy()->addDay();
+
+        return Inertia::render('Leases/Form', [
+            'lease' => [
+                'unit_id' => $lease->unit_id,
+                'tenant_id' => $lease->tenant_id,
+                'start_date' => $start->toDateString(),
+                'end_date' => $start->copy()->addYear()->subDay()->toDateString(),
+                'monthly_rent' => (string) $lease->monthly_rent,
+                'annual_rent' => (string) ($lease->annual_rent ?: bcmul((string) $lease->monthly_rent, (string) ($lease->payment_count ?: 12), 2)),
+                'payment_count' => (int) ($lease->payment_count ?: 12),
+                'due_day' => $lease->due_day,
+                'contract_number' => '',
+                'notes' => $lease->notes,
+                'unit_label' => $lease->unit->placeLine(),
+                'tenant_name' => $lease->tenant->name,
+            ],
+            'renewal' => [
+                'tenant' => $lease->tenant->name,
+                'until' => $lease->end_date->toDateString(),
+            ],
+            'units' => $this->unitOptions(),
+            'tenants' => $this->tenantOptions(),
+            'suggested_start' => $start->toDateString(),
+            'suggested_end' => $start->copy()->addYear()->subDay()->toDateString(),
+            'locked' => false,
+            'banks' => config('rent.banks'),
+            'kinds' => TenantKind::options(),
+            'nationalities' => Nationalities::options(),
         ]);
     }
 

@@ -203,7 +203,7 @@ export default function Report({ from, to, rows = [], totals = null, range_error
                                 </header>
                                 <Line label="الدخل" hint="النقد بتاريخ القبض، والشيك بعد صرفه" value={period.income} />
                                 <Line label="المصروفات" hint="ما صُرف على العقار أو الوحدة" value={period.expenses} deduct />
-                                <Line label="عقود الخدمات" hint="المدفوع منها فقط" value={period.services} deduct />
+                                <Line label="عقود الخدمات" hint={values.summary_unit ? 'على مستوى العقار، ولا تُخصم من وحدة واحدة' : 'المدفوع منها فقط'} value={period.services} deduct />
                             </article>
                         ))}
                     </div>
@@ -249,7 +249,7 @@ export default function Report({ from, to, rows = [], totals = null, range_error
 
             {ready ? (
                 <div className="min-w-0 space-y-4">
-                    {rows.length === 0 ? <p className="help">لا توجد عقارات في هذا التقرير.</p> : null}
+                    {rows.length === 0 ? <p className="help">لا حركة في هذه الفترة.</p> : null}
                     {rows.map((row) => (
                         <PropertyCard key={row.id} row={row} />
                     ))}

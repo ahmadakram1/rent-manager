@@ -13,6 +13,7 @@ const links = [
     { key: 'leases', href: '/leases', label: 'العقود' },
     { key: 'reminders', href: '/reminders', label: 'التذكيرات' },
     { key: 'collections', href: '/collections', label: 'التحصيل' },
+    { key: 'approvals', href: '/approvals', label: 'الاعتمادات', admin: true },
     { key: 'receipts', href: '/receipts', label: 'السندات' },
     { key: 'statements', href: '/statements', label: 'كشف الحساب' },
     { key: 'expenses', href: '/expenses', label: 'المصروفات' },
@@ -44,6 +45,7 @@ const topLevel = new Set([
     '/leases',
     '/reminders',
     '/collections',
+    '/approvals',
     '/receipts',
     '/statements',
     '/expenses',
@@ -66,12 +68,16 @@ export default function AppLayout({ title, children }) {
 
     const allowed = auth.user?.permissions ?? [];
     const visible = links.filter((link) => {
+        if (link.admin) {
+            return Boolean(auth.user?.is_admin);
+        }
+
         if (auth.user?.is_admin) {
             return true;
         }
 
         if (link.href === '/property-types') {
-            return allowed.includes('properties');
+            return Boolean(auth.user?.is_admin);
         }
 
         if (link.href === '/properties' || link.href === '/units') {

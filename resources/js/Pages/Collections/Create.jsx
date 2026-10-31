@@ -3,6 +3,7 @@ import { useMemo } from 'react';
 import AmountInput from '../../Components/AmountInput';
 import Field from '../../Components/Field';
 import Money from '../../Components/Money';
+import PayerSignField from '../../Components/PayerSignField';
 import SignaturePad from '../../Components/SignaturePad';
 import AppLayout from '../../Layouts/AppLayout';
 import { formatDate } from '../../lib/format';
@@ -11,7 +12,7 @@ import { btn, btnDanger, btnLight, input, panel } from '../../lib/ui';
 
 const emptyCheck = { number: '', bank: '', amount: '', due_on: '' };
 
-export default function Create({ leases, selected, suggested, return_to, methods, banks = [], today, signatures_optional, closing = false, next_month = null }) {
+export default function Create({ leases, selected, suggested, return_to, methods, banks = [], today, signatures_optional, closing = false, finish = false, next_month = null }) {
     const initial = leases.find((lease) => lease.id === selected);
     const startingAmount = formatAmountInput(suggested || initial?.outstanding || '');
     const form = useForm({
@@ -21,11 +22,15 @@ export default function Create({ leases, selected, suggested, return_to, methods
         paid_on: today,
         notes: '',
         checks: [{ ...emptyCheck, amount: startingAmount }],
+        payer_sign_mode: 'pad',
+        sign_duration: '24h',
+        sign_until: '',
         payer_signature: '',
         receiver_signature: '',
         accountant_signature: '',
         return_to: return_to || '',
         closing: closing ? 1 : 0,
+        finish: finish ? 1 : 0,
     });
 
     const current = useMemo(
@@ -40,7 +45,7 @@ export default function Create({ leases, selected, suggested, return_to, methods
 
     const submit = (event) => {
         event.preventDefault();
-        const missingPayer = !signatures_optional && !form.data.payer_signature;
+        const missingPayer = !signatures_optional && form.data.payer_sign_mode !== 'link' && !form.data.payer_signature;
         const missingAccountant = !signatures_optional && !form.data.accountant_signature;
         if (missingPayer || !form.data.receiver_signature || missingAccountant) {
             if (missingPayer) form.setError('payer_signature', 'توقيع المستأجر مطلوب.');
@@ -61,13 +66,15 @@ export default function Create({ leases, selected, suggested, return_to, methods
     return (
         <AppLayout title="قبض جديد">
             <form onSubmit={submit} className={panel}>
-                {closing ? (
+                {finish ? (
+                    <p className="help">هذا العقد منتهي. حصّل المبلغ المتبقي كاملًا، وبعدها يفتح تأكيد الإنهاء. العقد ما ينتهي قبل ما تخلص الدفعات الباقية.</p>
+                ) : closing ? (
                     <p className="help">
                         المتأخر يُحصَّل كما هو ويثبت في الحساب، ولا يُرحَّل إلى الشهر القادم. إذا أبلغك المستأجر بالإخلاء لا تزد الشهر التالي. إذا لم يُبلغك يمكنك زيادة المبلغ بقسط الشهر القادم.
                         {next_month ? <> القسط القادم <Money value={next_month} />.</> : null} بعد اكتمال المتأخر يفتح تأكيد الإغلاق.
                     </p>
                 ) : (
-                    <p className="help">إذا دفع المستأجر نصف المبلغ، مثل ٣٠٬٠٠٠ من ٦٠٬٠٠٠، يبقى النصف الآخر مطلوبًا ويُخصم من أقدم دفعة ثم التي تليها. ونفس الشيء داخل الشهر: يبقى المتبقي من تلك الدفعة مطلوبًا. الشيكات تُسجَّل في سند واحد ومجموعها يساوي المبلغ.</p>
+                    <p className="help">إذا دفع المستأجر نصف المبلغ، مثل 30,000 من 60,000، يبقى النصف الآخر مطلوبًا ويُخصم من أقدم دفعة ثم التي تليها. ونفس الشيء داخل الشهر: يبقى المتبقي من تلك الدفعة مطلوبًا. الشيكات تُسجَّل في سند واحد ومجموعها يساوي المبلغ.</p>
                 )}
                 <Field label="العقد" required error={form.errors.lease_id}>
                     <select
@@ -183,7 +190,7 @@ export default function Create({ leases, selected, suggested, return_to, methods
                     </div>
                 </div>
                 <div className="grid gap-4 lg:grid-cols-3">
-                    <SignaturePad optional={signatures_optional} label="توقيع المستأجر" error={form.errors.payer_signature} onChange={(value) => form.setData('payer_signature', value)} />
+                    <PayerSignField form={form} optional={signatures_optional} />
                     <SignaturePad label="توقيع المستلم" error={form.errors.receiver_signature} onChange={(value) => form.setData('receiver_signature', value)} />
                     <SignaturePad optional={signatures_optional} label="توقيع المحاسب" error={form.errors.accountant_signature} onChange={(value) => form.setData('accountant_signature', value)} />
                 </div>

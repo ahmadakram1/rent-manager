@@ -47,11 +47,25 @@ export default function Index({ leases, filters, properties = [] }) {
                 <Empty title="لا عقود" body="العقد سنوي، والتحصيل حسب عدد الدفعات في يوم الاستحقاق." />
             ) : (
                 <ListTable
-                    minWidth="1080px"
+                    pinLast
                     columns={['المستأجر', 'العقار', 'الوحدة', 'من', 'إلى', 'الاستحقاق', 'القسط', 'الحالة', '']}
                     rows={leases.data.map((lease) => {
+                        const expired = !lease.active;
+                        const finishHref = Number(lease.remaining) > 0
+                            ? `/collections/create?lease=${lease.id}&finish=1&return=${encodeURIComponent(`/leases/${lease.id}`)}`
+                            : `/leases/${lease.id}?close=1`;
                         const actions = (
                             <>
+                                {expired && !lease.closed ? (
+                                    <Link href={finishHref} className={btn}>
+                                        إنهاء
+                                    </Link>
+                                ) : null}
+                                {expired ? (
+                                    <Link href={`/leases/${lease.id}/renew`} className={btnOutline}>
+                                        تجديد
+                                    </Link>
+                                ) : null}
                                 <Link href={`/leases/${lease.id}/edit`} className={btn}>
                                     تعديل
                                 </Link>
@@ -82,7 +96,7 @@ export default function Index({ leases, filters, properties = [] }) {
                                 `يوم ${lease.due_day}`,
                                 <span className="font-semibold"><Money value={lease.monthly_rent} /></span>,
                                 <span className={lease.active ? 'font-semibold text-pine' : 'font-semibold text-clay'}>{lease.status_label}</span>,
-                                <div className="inline-flex flex-nowrap items-center gap-2">{actions}</div>,
+                                <div className="flex w-full flex-nowrap items-center justify-end gap-1.5">{actions}</div>,
                             ],
                         };
                     })}

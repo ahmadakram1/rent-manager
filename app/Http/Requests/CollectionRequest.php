@@ -50,6 +50,7 @@ class CollectionRequest extends FormRequest
     {
         $check = $this->input('method') === PaymentMethod::Check->value;
         $optional = (bool) $this->user()?->is_admin;
+        $link = $this->input('payer_sign_mode') === 'link';
         $png = ['string', 'regex:/^data:image\/png;base64,[A-Za-z0-9+\/=]+$/'];
 
         return [
@@ -63,7 +64,10 @@ class CollectionRequest extends FormRequest
             'checks.*.bank' => [$check ? 'required' : 'nullable', 'string', $check ? Rule::in(config('rent.banks')) : 'max:80'],
             'checks.*.amount' => [$check ? 'required' : 'nullable', 'numeric', 'min:0.01', 'decimal:0,2'],
             'checks.*.due_on' => [$check ? 'required' : 'nullable', 'date'],
-            'payer_signature' => array_merge([$optional ? 'nullable' : 'required'], $png),
+            'payer_sign_mode' => ['nullable', Rule::in(['pad', 'link'])],
+            'sign_duration' => [$link ? 'required' : 'nullable', Rule::in(['24h', '3d', '7d', 'until'])],
+            'sign_until' => ['required_if:sign_duration,until', 'nullable', 'date', 'after_or_equal:today', 'before_or_equal:'.now()->timezone('Asia/Dubai')->addDays(30)->toDateString()],
+            'payer_signature' => array_merge([$optional || $link ? 'nullable' : 'required'], $png),
             'receiver_signature' => array_merge(['required'], $png),
             'accountant_signature' => array_merge([$optional ? 'nullable' : 'required'], $png),
         ];
@@ -108,7 +112,9 @@ class CollectionRequest extends FormRequest
     {
         return [
             'payer_signature.regex' => 'توقيع المستأجر غير صالح.',
-            'payer_signature.required' => 'توقيع المستأجر مطلوب.',
+            'payer_signature.required' => 'وقّع المستأجر هنا، أو اختر رابط للمستأجر.',
+            'sign_duration.required' => 'اختر مدة رابط التوقيع.',
+            'sign_until.required_if' => 'حدد تاريخ انتهاء الرابط.',
             'receiver_signature.regex' => 'توقيع المستلم غير صالح.',
             'receiver_signature.required' => 'توقيع المستلم مطلوب.',
             'accountant_signature.regex' => 'توقيع المحاسب غير صالح.',

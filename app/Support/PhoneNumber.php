@@ -9,7 +9,7 @@ class PhoneNumber
      */
     public static function digits(?string $value): ?string
     {
-        $digits = preg_replace('/\D+/', '', (string) $value) ?? '';
+        $digits = preg_replace('/\D+/', '', LatinDigits::latin($value)) ?? '';
 
         if (str_starts_with($digits, '00')) {
             $digits = substr($digits, 2);

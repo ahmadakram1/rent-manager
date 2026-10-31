@@ -6,6 +6,11 @@ import { formatDate } from '../lib/format';
 
 const groups = [
     {
+        key: 'approvals',
+        title: 'اعتمادات',
+        match: (alert) => alert.title === 'بانتظار الاعتماد',
+    },
+    {
         key: 'rent',
         title: 'تحصيل',
         match: (alert) => alert.title === 'متأخر' || alert.title === 'يوم الاستحقاق',
@@ -49,13 +54,35 @@ function groupAlerts(alerts) {
     return sections;
 }
 
-export default function Dashboard({ pending_checks, pending_check_rows = [], pending_check_count = 0, alerts }) {
+export default function Dashboard({ pending_checks, pending_check_rows = [], pending_check_count = 0, alerts, reversed_collections = { count: 0, href: '/approvals' } }) {
     const { auth } = usePage().props;
     const sections = groupAlerts(alerts);
 
     return (
         <AppLayout title="اللوحة">
             <p className="mb-5 text-sm text-muted lg:-mt-4 lg:text-lg">أهلًا، {auth.user?.name}</p>
+
+            {reversed_collections?.count > 0 ? (
+                <Link
+                    href={reversed_collections.href}
+                    className="approval-alert mb-5 flex items-center justify-between gap-3 rounded-2xl border border-[#b24a38]/45 bg-[#fff6f4] px-4 py-3"
+                >
+                    <span className="min-w-0">
+                        <span className="flex items-center gap-2 font-semibold text-[#8e1b12]">
+                            <span className="approval-alert-dot" aria-hidden="true" />
+                            تراجع عن الاعتماد
+                        </span>
+                        <span className="mt-1 block text-sm text-ink">
+                            {reversed_collections.count === 1
+                                ? 'تحصيل كاش طلع من الحساب. دفعة المستأجر رجعت غير مدفوعة، وهو باقي عند المحاسب.'
+                                : 'تحصيلات كاش طلعت من الحساب. دفعات المستأجرين رجعت غير مدفوعة، وهي باقية عند المحاسب.'}
+                        </span>
+                    </span>
+                    <span className="inline-flex min-w-8 items-center justify-center rounded-full bg-[#b24a38] px-2.5 py-0.5 text-sm font-bold text-paper">
+                        {reversed_collections.count}
+                    </span>
+                </Link>
+            ) : null}
 
             <section>
                 <h2 className="mb-3 text-lg font-semibold">التنبيهات</h2>

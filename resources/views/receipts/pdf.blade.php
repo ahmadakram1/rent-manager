@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="ar" dir="ltr">
+<html lang="ar-u-nu-latn" dir="ltr">
 <head>
     <meta charset="utf-8">
     @include('receipts.styles')

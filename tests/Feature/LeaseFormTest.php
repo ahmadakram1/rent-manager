@@ -78,6 +78,46 @@ class LeaseFormTest extends TestCase
 
         $this->assertSame(1, Tenant::query()->count());
         $this->assertSame('CN-89', Lease::query()->where('unit_id', $unit->id)->value('contract_number'));
+    }
+
+    public function test_arabic_keyboard_digits_are_stored_as_english_digits(): void
+    {
+        $admin = User::factory()->create(['is_admin' => true]);
+        $unit = $this->unit();
+
+        $this->actingAs($admin)->post('/leases', $this->leasePayload($unit, [
+            'tenant_mode' => 'new',
+            'tenant_id' => null,
+            'contract_number' => 'ع-١٢٣',
+            'annual_rent' => '٢٤٠٠٠٫٥٠',
+            'payment_count' => '١٢',
+            'due_day' => '٥',
+            'tenant' => [
+                'name' => 'خالد',
+                'kind' => 'person',
+                'phone' => '٠٥٠١١١٢٢٣٣',
+                'national_id' => '٧٨٤١٩٩٠١٢٣٤٥٦٧١',
+                'nationality' => 'الإمارات',
+                'email' => '',
+                'trade_name' => '',
+                'license_number' => '',
+                'unified_number' => '',
+                'notes' => 'شقة ٥٠٢',
+            ],
+        ]))->assertRedirect();
+
+        $tenant = Tenant::query()->where('name', 'خالد')->first();
+        $lease = Lease::query()->where('unit_id', $unit->id)->first();
+
+        $this->assertNotNull($tenant);
+        $this->assertNotNull($lease);
+        $this->assertSame('0501112233', $tenant->phone);
+        $this->assertSame('784-1990-1234567-1', $tenant->national_id);
+        $this->assertSame('شقة 502', $tenant->notes);
+        $this->assertSame('ع-123', $lease->contract_number);
+        $this->assertSame('24000.50', $lease->annual_rent);
+        $this->assertSame(5, $lease->due_day);
+        $this->assertSame(12, $lease->payment_count);
         $this->assertSame($tenant->id, Lease::query()->where('unit_id', $unit->id)->value('tenant_id'));
     }
 

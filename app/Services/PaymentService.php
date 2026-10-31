@@ -39,6 +39,11 @@ class PaymentService
 
             $amount = bcadd((string) $data['amount'], '0', 2);
             $outstanding = $locked->outstandingAmount();
+            $awaiting = Payment::query()
+                ->where('lease_id', $locked->id)
+                ->awaitingApproval()
+                ->sum('amount');
+            $available = bcsub($outstanding, bcadd((string) $awaiting, '0', 2), 2);
 
             if (bccomp($amount, '0.01', 2) < 0) {
                 throw ValidationException::withMessages([
@@ -46,7 +51,7 @@ class PaymentService
                 ]);
             }
 
-            if (bccomp($amount, $outstanding, 2) === 1) {
+            if (bccomp($amount, $available, 2) === 1) {
                 throw ValidationException::withMessages([
                     'amount' => 'المبلغ أكبر من المتبقي على العقد.',
                 ]);
@@ -54,6 +59,7 @@ class PaymentService
 
             $method = PaymentMethod::from($data['method']);
             $checks = $method === PaymentMethod::Check ? array_values($data['checks'] ?? []) : [];
+            $needsApproval = $method === PaymentMethod::Cash && auth()->user()?->is_admin !== true;
 
             if ($method === PaymentMethod::Check) {
                 $sum = '0.00';
@@ -72,10 +78,12 @@ class PaymentService
                 'lease_id' => $locked->id,
                 'tenant_id' => $locked->tenant_id,
                 'unit_id' => $locked->unit_id,
+                'user_id' => auth()->id(),
                 'amount' => $amount,
                 'method' => $method,
                 'paid_on' => $data['paid_on'],
                 'notes' => $data['notes'] ?? null,
+                'approved_at' => $needsApproval ? null : now(),
             ]);
 
             foreach ($checks as $check) {
@@ -89,7 +97,9 @@ class PaymentService
                 ]);
             }
 
-            $coverage = $this->allocate($payment, $locked, $amount);
+            $coverage = $needsApproval
+                ? 'قيد الانتظار، ولم يدخل الحساب بعد'
+                : $this->allocate($payment, $locked, $amount);
             $payerName = $locked->tenant->kind === TenantKind::Company && $locked->tenant->trade_name
                 ? $locked->tenant->trade_name
                 : $locked->tenant->name;
@@ -117,6 +127,41 @@ class PaymentService
             ]);
 
             return $payment->load('receipt');
+        });
+    }
+
+    public function approve(Payment $payment): void
+    {
+        DB::transaction(function () use ($payment) {
+            $locked = Payment::query()->whereKey($payment->id)->lockForUpdate()->firstOrFail();
+            if ($locked->method !== PaymentMethod::Cash || $locked->approved_at !== null) {
+                throw ValidationException::withMessages([
+                    'approval' => 'هذا التحصيل معتمد بالفعل.',
+                ]);
+            }
+
+            $lease = Lease::query()->whereKey($locked->lease_id)->lockForUpdate()->firstOrFail();
+            $coverage = $this->allocate($locked, $lease, (string) $locked->amount);
+            $locked->update(['approved_at' => now(), 'withdrawn_at' => null]);
+            $this->collectionReceipt($locked)?->update(['coverage' => $coverage]);
+        });
+    }
+
+    public function withdrawApproval(Payment $payment): void
+    {
+        DB::transaction(function () use ($payment) {
+            $locked = Payment::query()->whereKey($payment->id)->lockForUpdate()->firstOrFail();
+            if ($locked->method !== PaymentMethod::Cash || $locked->approved_at === null) {
+                throw ValidationException::withMessages([
+                    'approval' => 'هذا التحصيل قيد الانتظار.',
+                ]);
+            }
+
+            $this->releasePayment($locked);
+            $locked->update(['approved_at' => null, 'withdrawn_at' => now()]);
+            $this->collectionReceipt($locked)?->update([
+                'coverage' => 'قيد الانتظار، ولم يدخل الحساب بعد',
+            ]);
         });
     }
 
@@ -202,10 +247,12 @@ class PaymentService
                     'lease_id' => $locked->id,
                     'tenant_id' => $locked->tenant_id,
                     'unit_id' => $locked->unit_id,
+                    'user_id' => auth()->id(),
                     'amount' => $amount,
                     'method' => PaymentMethod::Check,
                     'paid_on' => today()->toDateString(),
                     'notes' => 'شيك مرفق مع العقد',
+                    'approved_at' => now(),
                 ]);
 
                 Check::query()->create([
@@ -453,6 +500,37 @@ class PaymentService
     private function releaseCheckAmount(Check $check): void
     {
         $this->releaseAllocatedAmount($check, bcadd((string) $check->amount, '0', 2));
+    }
+
+    private function releasePayment(Payment $payment): void
+    {
+        $allocations = PaymentAllocation::query()
+            ->where('payment_id', $payment->id)
+            ->orderByDesc('id')
+            ->lockForUpdate()
+            ->get();
+
+        foreach ($allocations as $allocation) {
+            $take = bcadd((string) $allocation->amount, '0', 2);
+            $charge = RentCharge::query()->whereKey($allocation->rent_charge_id)->lockForUpdate()->first();
+            if ($charge) {
+                $paid = bcsub((string) $charge->paid_amount, $take, 2);
+                $charge->paid_amount = bccomp($paid, '0', 2) < 0 ? '0.00' : $paid;
+                $charge->refreshSettlement();
+                $charge->save();
+            }
+            $allocation->delete();
+        }
+    }
+
+    private function collectionReceipt(Payment $payment): ?Receipt
+    {
+        return Receipt::query()
+            ->where('payment_id', $payment->id)
+            ->where(function ($query) {
+                $query->whereNull('kind')->orWhere('kind', 'collection');
+            })
+            ->first();
     }
 
     private function releaseAllocatedAmount(Check $check, string $amount): void

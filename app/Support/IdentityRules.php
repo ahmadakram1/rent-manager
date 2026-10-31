@@ -16,7 +16,7 @@ class IdentityRules
                 return;
             }
 
-            $compact = preg_replace('/[\s\-]+/', '', (string) $value) ?? '';
+            $compact = preg_replace('/[\s\-]+/', '', LatinDigits::latin($value)) ?? '';
             if (! preg_match('/^\d{15}$/', $compact)) {
                 $fail($message);
             }
@@ -30,7 +30,7 @@ class IdentityRules
                 return;
             }
 
-            $digits = preg_replace('/\D+/', '', (string) $value) ?? '';
+            $digits = preg_replace('/\D+/', '', LatinDigits::latin($value)) ?? '';
             if (strlen($digits) < $min) {
                 $fail($message);
             }

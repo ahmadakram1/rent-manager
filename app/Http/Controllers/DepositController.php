@@ -10,6 +10,8 @@ use App\Models\Deposit;
 use App\Models\DepositCheck;
 use App\Models\Lease;
 use App\Services\DepositService;
+use App\Services\ReceiptSignLinkService;
+use App\Support\PayerSignMode;
 use App\Support\PropertyScope;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -50,7 +52,7 @@ class DepositController extends Controller
         ]);
     }
 
-    public function store(DepositRequest $request, Lease $lease, DepositService $deposits): RedirectResponse
+    public function store(DepositRequest $request, Lease $lease, DepositService $deposits, ReceiptSignLinkService $links): RedirectResponse
     {
         PropertyScope::authorizeLease($lease);
         if (! $lease->inForce()) {
@@ -58,10 +60,14 @@ class DepositController extends Controller
         }
 
         $deposit = $deposits->receive($lease, $request->validated());
+        $deposit->loadMissing('receipt');
+        PayerSignMode::afterIssue($request, $deposit->receipt, $request->user(), $links);
 
         return redirect()
             ->route('receipts.show', $deposit->receipt)
-            ->with('success', 'تم قبض التأمين. لا يُخصم من الدفعات ولا يدخل في الربح.');
+            ->with('success', PayerSignMode::requested($request)
+                ? 'تم قبض التأمين. أرسل رابط التوقيع للمستأجر من صفحة السند. لا يُخصم من الدفعات ولا يدخل في الربح.'
+                : 'تم قبض التأمين. لا يُخصم من الدفعات ولا يدخل في الربح.');
     }
 
     public function returnForm(Deposit $deposit): Response|RedirectResponse

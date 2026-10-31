@@ -1,6 +1,7 @@
 import { createInertiaApp } from '@inertiajs/react';
 import { createRoot } from 'react-dom/client';
 import '../css/app.css';
+import './lib/latinDigits';
 
 createInertiaApp({
     title: (title) => (title ? `${title} — إدارة العقارات والإيجارات` : 'إدارة العقارات والإيجارات'),

@@ -34,7 +34,7 @@ function node(value) {
     return typeof value === 'function' ? value() : value;
 }
 
-export default function ListTable({ columns, rows, headClass = 'bg-pine text-paper', wideAt = 1024 }) {
+export default function ListTable({ columns, rows, headClass = 'bg-pine text-paper', wideAt = 1024, pinLast = false }) {
     const wide = useWideScreen(wideAt);
     const [openId, setOpenId] = useState(null);
 
@@ -44,28 +44,39 @@ export default function ListTable({ columns, rows, headClass = 'bg-pine text-pap
                 <table className="w-full border-collapse text-sm text-ink">
                     <thead className={headClass}>
                         <tr>
-                            {columns.map((column, index) => (
-                                <th key={`${column || 'actions'}-${index}`} className="px-4 py-3 text-start font-semibold">
-                                    {column ? column : <span className="sr-only">إجراءات</span>}
-                                </th>
-                            ))}
+                            {columns.map((column, index) => {
+                                const last = pinLast && index === columns.length - 1;
+
+                                return (
+                                    <th
+                                        key={`${column || 'actions'}-${index}`}
+                                        className={`px-4 py-3 text-start font-semibold ${last ? 'sticky end-0 z-20 bg-pine' : ''}`}
+                                    >
+                                        {column ? column : <span className="sr-only">إجراءات</span>}
+                                    </th>
+                                );
+                            })}
                         </tr>
                     </thead>
                     <tbody>
                         {rows.map((row) => (
-                            <tr key={row.id} className={`border-t border-sand-deep/70 ${row.rowClass || 'bg-paper'}`}>
-                                {node(row.cells).map((cell, index) => (
-                                    <td
-                                        key={`${row.id}-${index}`}
-                                        className={
-                                            index === node(row.cells).length - 1
-                                                ? 'whitespace-nowrap px-4 py-3 align-middle'
-                                                : 'break-words px-4 py-3 align-top'
-                                        }
-                                    >
-                                        {cell}
-                                    </td>
-                                ))}
+                            <tr id={row.anchor || undefined} key={row.id} className={`border-t border-sand-deep/70 ${row.rowClass || 'bg-paper'}`}>
+                                {node(row.cells).map((cell, index) => {
+                                    const last = index === node(row.cells).length - 1;
+
+                                    return (
+                                        <td
+                                            key={`${row.id}-${index}`}
+                                            className={
+                                                last
+                                                    ? `whitespace-nowrap px-3 py-3 align-middle ${pinLast ? `sticky end-0 z-10 border-s border-sand-deep/70 ${row.rowClass || 'bg-paper'}` : ''}`
+                                                    : 'break-words px-4 py-3 align-top'
+                                            }
+                                        >
+                                            {cell}
+                                        </td>
+                                    );
+                                })}
                             </tr>
                         ))}
                     </tbody>
@@ -81,7 +92,7 @@ export default function ListTable({ columns, rows, headClass = 'bg-pine text-pap
                 const actions = node(row.actions);
 
                 return (
-                    <div key={row.id} className={row.rowClass || 'bg-paper'}>
+                    <div id={row.anchor || undefined} key={row.id} className={row.rowClass || 'bg-paper'}>
                         <button
                             type="button"
                             className="flex w-full items-center gap-3 px-3 py-3 text-start"
@@ -105,7 +116,7 @@ export default function ListTable({ columns, rows, headClass = 'bg-pine text-pap
                                         </div>
                                     ))}
                                 </dl>
-                                {actions ? <div className="inline-flex flex-nowrap items-center gap-2">{actions}</div> : null}
+                                {actions ? <div className="flex flex-wrap items-center gap-2">{actions}</div> : null}
                             </div>
                         ) : null}
                     </div>

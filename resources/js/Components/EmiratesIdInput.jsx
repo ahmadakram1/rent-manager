@@ -1,4 +1,5 @@
 import { useLayoutEffect, useRef } from 'react';
+import { toLatinDigits } from '../lib/latinDigits';
 import { caretAfterEmiratesId, maskEmiratesId } from '../lib/emiratesId';
 import { input } from '../lib/ui';
 
@@ -27,7 +28,7 @@ export default function EmiratesIdInput({ value, onChange, disabled = false, cla
             className={className || `${input} text-end`}
             value={value}
             onChange={(event) => {
-                const raw = event.target.value;
+                const raw = toLatinDigits(event.target.value);
                 const formatted = maskEmiratesId(raw);
                 caret.current = caretAfterEmiratesId(raw, event.target.selectionStart ?? raw.length, formatted);
                 onChange(formatted);

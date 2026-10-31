@@ -16,7 +16,9 @@ use App\Models\RentCharge;
 use App\Models\Tenant;
 use App\Services\ActivityLogger;
 use App\Services\PaymentService;
+use App\Services\ReceiptSignLinkService;
 use App\Support\ArabicDate;
+use App\Support\PayerSignMode;
 use App\Support\LeaseBalances;
 use App\Support\PropertyScope;
 use Carbon\Carbon;
@@ -146,8 +148,15 @@ class CollectionController extends Controller
             $selected = null;
         }
         $closing = request()->boolean('closing');
+        $finish = request()->boolean('finish');
         $suggested = $this->suggestedAmount($selected, request()->integer('charge'));
         $nextMonth = null;
+        if ($finish && $selected) {
+            $finishLease = Lease::query()->find($selected);
+            if ($finishLease) {
+                $suggested = $finishLease->outstandingAmount();
+            }
+        }
         if ($closing && $selected) {
             $closingLease = Lease::query()->find($selected);
             if ($closingLease) {
@@ -188,6 +197,7 @@ class CollectionController extends Controller
             'selected' => $selected,
             'suggested' => $suggested,
             'closing' => $closing,
+            'finish' => $finish,
             'next_month' => $nextMonth,
             'return_to' => $this->returnPath(request()->string('return')->toString()),
             'methods' => PaymentMethod::options(),
@@ -197,7 +207,7 @@ class CollectionController extends Controller
         ]);
     }
 
-    public function store(CollectionRequest $request, PaymentService $payments): RedirectResponse
+    public function store(CollectionRequest $request, PaymentService $payments, ReceiptSignLinkService $links): RedirectResponse
     {
         $lease = Lease::query()->findOrFail($request->integer('lease_id'));
         PropertyScope::authorizeLease($lease);
@@ -217,13 +227,41 @@ class CollectionController extends Controller
             'accountant_signature' => $request->string('accountant_signature')->toString(),
         ]);
 
-        $payment->loadMissing('tenant');
+        $payment->loadMissing('tenant', 'receipt');
+        PayerSignMode::afterIssue($request, $payment->receipt, $request->user(), $links);
         $how = $payment->method === PaymentMethod::Check ? 'شيكًا' : 'نقدًا';
         ActivityLogger::record(
             'collected',
             'collection',
             'تحصيل '.ActivityLogger::money($payment->amount).' درهم '.$how.' من '.$payment->tenant->name,
         );
+
+        if ($payment->awaitsApproval()) {
+            $user = $request->user();
+            $redirect = $user && ($user->is_admin || $user->allows('receipts'))
+                ? redirect()->route('receipts.show', $payment->receipt)
+                : redirect()->route('collections.index');
+
+            return $redirect->with('success', PayerSignMode::requested($request)
+                ? 'سُجّل التحصيل وهو قيد الإنتظار. أرسل رابط التوقيع للمستأجر، ولا يدخل الحساب قبل اعتماد المشرف.'
+                : 'سُجّل التحصيل وهو قيد الإنتظار. لا يدخل الحساب قبل اعتماد المشرف.');
+        }
+
+        if ($request->boolean('finish')) {
+            $lease->unsetRelation('charges');
+            if (bccomp($lease->outstandingAmount(), '0.01', 2) >= 0) {
+                return redirect()->route('collections.create', [
+                    'lease' => $lease->id,
+                    'finish' => 1,
+                    'return' => '/leases/'.$lease->id,
+                ])->with('success', 'تم التحصيل. بقي مبلغ على العقد، أكمله قبل الإنهاء.')
+                    ->with('receipt_url', route('receipts.show', $payment->receipt));
+            }
+
+            return redirect('/leases/'.$lease->id.'?close=1')
+                ->with('success', 'تم تحصيل المتبقي. يمكنك الآن إنهاء العقد.')
+                ->with('receipt_url', route('receipts.show', $payment->receipt));
+        }
 
         if ($request->boolean('closing')) {
             $lease->unsetRelation('charges');
@@ -247,7 +285,9 @@ class CollectionController extends Controller
             : redirect()->route('receipts.show', $payment->receipt);
 
         return $redirect
-            ->with('success', 'تم إصدار سند القبض.')
+            ->with('success', PayerSignMode::requested($request)
+                ? 'تم إصدار سند القبض. أرسل رابط التوقيع للمستأجر من صفحة السند.'
+                : 'تم إصدار سند القبض.')
             ->with('receipt_url', route('receipts.show', $payment->receipt));
     }
 
@@ -308,7 +348,7 @@ class CollectionController extends Controller
         ]);
     }
 
-    public function cashStore(CheckExchangeRequest $request, Check $check, PaymentService $payments): RedirectResponse
+    public function cashStore(CheckExchangeRequest $request, Check $check, PaymentService $payments, ReceiptSignLinkService $links): RedirectResponse
     {
         PropertyScope::authorizeCheck($check);
         $receipt = $payments->exchangeCheckForCash($check, [
@@ -332,8 +372,12 @@ class CollectionController extends Controller
             ? 'صدر سند القبض بالمبلغ المسدد. الحالة مسدد جزئي، والباقي يبقى على الشيك حتى يُسدد.'
             : 'صدر سند القبض. استُلم النقد وأُعيد الشيك، والمبلغ لا يُحسب مرة ثانية.';
 
+        PayerSignMode::afterIssue($request, $receipt, $request->user(), $links);
+
         return redirect()->route('receipts.show', $receipt)
-            ->with('success', $message);
+            ->with('success', PayerSignMode::requested($request)
+                ? $message.' أرسل رابط التوقيع للمستأجر من صفحة السند.'
+                : $message);
     }
 
     private function returnPath(string $path): ?string

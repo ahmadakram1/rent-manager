@@ -193,7 +193,7 @@ class ContractConfirmRequest extends FormRequest
             'tenant.license_number.required_if' => 'رقم الرخصة مطلوب للشركة.',
             'lease.end_date.after' => 'تاريخ النهاية يجب أن يكون بعد البداية.',
             'lease.monthly_rent.min' => 'قيمة الدفعة يجب أن تكون أكبر من صفر.',
-            'lease.payment_count.between' => 'عدد الدفعات من ١ إلى ١٢.',
+            'lease.payment_count.between' => 'عدد الدفعات من 1 إلى 12.',
             'tenant.nationality.in' => 'اختر الجنسية من القائمة.',
         ];
     }

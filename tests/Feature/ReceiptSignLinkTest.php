@@ -2,6 +2,7 @@
 
 namespace Tests\Feature;
 
+use App\Enums\ChargeStatus;
 use App\Enums\LeaseStatus;
 use App\Enums\PropertyKind;
 use App\Enums\UnitKind;
@@ -10,6 +11,7 @@ use App\Models\Payment;
 use App\Models\Property;
 use App\Models\Receipt;
 use App\Models\ReceiptSignLink;
+use App\Models\RentCharge;
 use App\Models\Tenant;
 use App\Models\Unit;
 use App\Models\User;
@@ -228,6 +230,111 @@ class ReceiptSignLinkTest extends TestCase
         $this->actingAs($admin)
             ->post('/receipts/'.$receipt->id.'/sign', ['signature' => self::PNG])
             ->assertSessionHasErrors('signature');
+    }
+
+    public function test_collection_can_issue_a_tenant_sign_link_instead_of_the_pad(): void
+    {
+        $lease = $this->dueLease();
+        $accountant = User::factory()->create([
+            'is_admin' => false,
+            'permissions' => ['collections', 'receipts'],
+            'property_ids' => [$lease->unit->property_id],
+        ]);
+
+        $this->actingAs($accountant)
+            ->post('/collections', [
+                'lease_id' => $lease->id,
+                'amount' => '100.00',
+                'method' => 'cash',
+                'paid_on' => '2026-10-25',
+                'receiver_signature' => self::PNG,
+                'accountant_signature' => self::PNG,
+            ])
+            ->assertSessionHasErrors('payer_signature');
+
+        $this->actingAs($accountant)
+            ->post('/collections', [
+                'lease_id' => $lease->id,
+                'amount' => '100.00',
+                'method' => 'cash',
+                'paid_on' => '2026-10-25',
+                'payer_sign_mode' => 'link',
+                'sign_duration' => '24h',
+                'accountant_signature' => self::PNG,
+            ])
+            ->assertSessionHasErrors('receiver_signature');
+
+        $this->actingAs($accountant)
+            ->post('/collections', [
+                'lease_id' => $lease->id,
+                'amount' => '100.00',
+                'method' => 'cash',
+                'paid_on' => '2026-10-25',
+                'payer_sign_mode' => 'link',
+                'sign_duration' => '24h',
+                'receiver_signature' => self::PNG,
+                'accountant_signature' => self::PNG,
+            ])
+            ->assertRedirect();
+
+        $receipt = Receipt::query()->first();
+        $this->assertNotNull($receipt);
+        $this->assertNull($receipt->payer_signature_path);
+        $this->assertNotNull($receipt->signature_path);
+        $this->assertNotNull($receipt->accountant_signature_path);
+        $link = ReceiptSignLink::query()->where('receipt_id', $receipt->id)->first();
+        $this->assertNotNull($link);
+        $this->assertNull($link->used_at);
+        $this->assertNull($link->revoked_at);
+
+        $this->post('/sign/'.$link->token, ['signature' => self::PNG])->assertRedirect();
+        $receipt->refresh();
+        $this->assertSame('signatures/receipt-'.$receipt->id.'-payer.png', $receipt->payer_signature_path);
+        Storage::disk('local')->assertExists($receipt->payer_signature_path);
+    }
+
+    private function dueLease(): Lease
+    {
+        $property = Property::query()->create([
+            'name' => 'عمارة التحصيل',
+            'kind' => PropertyKind::Building->value,
+            'address' => 'عنوان',
+            'emirate' => 'sharjah',
+            'city' => 'الشارقة',
+            'area' => 'المنطقة',
+            'plot_number' => '9',
+        ]);
+        $unit = Unit::query()->create([
+            'property_id' => $property->id,
+            'label' => 'شقة 9',
+            'kind' => UnitKind::Apartment->value,
+        ]);
+        $tenant = Tenant::query()->create([
+            'name' => 'مستأجر التحصيل',
+            'phone' => '0507654321',
+            'kind' => 'person',
+        ]);
+        $lease = Lease::query()->create([
+            'unit_id' => $unit->id,
+            'tenant_id' => $tenant->id,
+            'start_date' => '2026-01-01',
+            'end_date' => '2026-12-31',
+            'monthly_rent' => '1000.00',
+            'annual_rent' => '12000.00',
+            'due_day' => 1,
+            'status' => LeaseStatus::Active,
+        ]);
+        RentCharge::query()->create([
+            'lease_id' => $lease->id,
+            'year' => 2026,
+            'month' => 10,
+            'due_date' => '2026-10-01',
+            'amount' => '1000.00',
+            'paid_amount' => '0.00',
+            'status' => ChargeStatus::Due,
+        ]);
+
+        return $lease;
     }
 
     private function receipt(): Receipt

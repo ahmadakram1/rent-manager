@@ -39,7 +39,7 @@ class ProfitReportService
                 'expense_lines' => $expenseLines->get($property->id, collect())->values()->all(),
                 'service_lines' => $serviceLines->get($property->id, collect())->values()->all(),
             ];
-        })->values()->all();
+        })->filter(fn (array $row) => $this->hasMovement($row))->values()->all();
 
         $totalIncome = $this->income->between($from, $to);
         $totalExpenses = $this->income->expensesBetween($from, $to);
@@ -122,5 +122,15 @@ class ProfitReportService
     private function net(string $earned, string $spent, string $services): string
     {
         return bcsub(bcsub($earned, $spent, 2), $services, 2);
+    }
+
+    /**
+     * @param  array{income: string, expenses: string, services: string}  $row
+     */
+    private function hasMovement(array $row): bool
+    {
+        return bccomp($row['income'], '0', 2) !== 0
+            || bccomp($row['expenses'], '0', 2) !== 0
+            || bccomp($row['services'], '0', 2) !== 0;
     }
 }

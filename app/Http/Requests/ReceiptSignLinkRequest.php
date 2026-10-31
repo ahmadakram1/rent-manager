@@ -32,7 +32,7 @@ class ReceiptSignLinkRequest extends FormRequest
             'duration.in' => 'مدة الرابط غير صالحة.',
             'until.required_if' => 'حدد تاريخ انتهاء الرابط.',
             'until.after_or_equal' => 'تاريخ الانتهاء لا يكون في الماضي.',
-            'until.before_or_equal' => 'أطول مدة للرابط ٣٠ يومًا.',
+            'until.before_or_equal' => 'أطول مدة للرابط 30 يومًا.',
         ];
     }
 }

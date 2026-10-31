@@ -41,7 +41,7 @@ export default function Index({ expenses, filters, properties, years = [], month
 
     return (
         <AppLayout title="المصروفات">
-            <p className="help mb-2 lg:-mt-4">مصروفات المالك مربوطة بالعقار. فواتير ماء وكهرباء الوحدة ليست من هنا. إذا كان تاريخ الصرف اليوم أو خلال ٣٠ يومًا يظهر تنبيه في اللوحة.</p>
+            <p className="help mb-2 lg:-mt-4">مصروفات المالك مربوطة بالعقار. فواتير ماء وكهرباء الوحدة ليست من هنا. إذا كان تاريخ الصرف اليوم أو خلال 30 يومًا يظهر تنبيه في اللوحة.</p>
             <div className="mb-3 flex flex-col gap-3 lg:flex-row lg:items-end">
                 <div className="grid min-w-0 flex-1 items-end gap-3 sm:grid-cols-2 lg:grid-cols-4">
                     <div className="block min-w-0">

@@ -43,19 +43,37 @@ class FileController extends Controller
 
     private function show(?string $path, ?string $name): StreamedResponse
     {
-        if ($path === null || ! Storage::disk('local')->exists($path)) {
-            abort(404);
-        }
+        $safe = $this->storedPath($path);
 
-        return Storage::disk('local')->response($path, $name ?: basename($path));
+        return Storage::disk('local')->response($safe, $this->downloadName($name, $safe));
     }
 
     private function send(?string $path, ?string $name): StreamedResponse
     {
-        if ($path === null || ! Storage::disk('local')->exists($path)) {
+        $safe = $this->storedPath($path);
+
+        return Storage::disk('local')->download($safe, $this->downloadName($name, $safe));
+    }
+
+    private function storedPath(?string $path): string
+    {
+        if (! is_string($path) || $path === '' || str_contains($path, "\0")) {
             abort(404);
         }
 
-        return Storage::disk('local')->download($path, $name ?: basename($path));
+        $normalized = str_replace('\\', '/', $path);
+        if (str_starts_with($normalized, '/') || preg_match('#(^|/)\.\.(/|$)#', $normalized) === 1 || ! Storage::disk('local')->exists($normalized)) {
+            abort(404);
+        }
+
+        return $normalized;
+    }
+
+    private function downloadName(?string $name, string $path): string
+    {
+        $base = is_string($name) && $name !== '' ? $name : basename($path);
+        $base = str_replace(['\\', '/', "\0", "\r", "\n"], '', $base);
+
+        return $base !== '' ? $base : basename($path);
     }
 }

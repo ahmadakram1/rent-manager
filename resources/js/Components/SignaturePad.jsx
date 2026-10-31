@@ -116,7 +116,7 @@ export default function SignaturePad({ label = 'التوقيع', optional = fals
         }
 
         if (!['image/png', 'image/jpeg', 'image/webp'].includes(file.type) || file.size > 4 * 1024 * 1024) {
-            setFileError('ارفع صورة PNG أو JPG أصغر من ٤ ميغابايت.');
+            setFileError('ارفع صورة PNG أو JPG أصغر من 4 ميغابايت.');
             return;
         }
 

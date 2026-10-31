@@ -24,6 +24,11 @@
 }
 
 @layer base {
+    html {
+        font-feature-settings: "locl" 0;
+        font-variant-numeric: lining-nums;
+    }
+
     body {
         line-height: 1.65;
     }
@@ -70,9 +75,29 @@
     50% { box-shadow: inset 0 0 0 1px #b24a38; }
 }
 
+@keyframes approval-alert {
+    0%, 100% { box-shadow: 0 0 0 0 rgba(178, 74, 56, 0.45); }
+    50% { box-shadow: 0 0 0 7px rgba(178, 74, 56, 0); }
+}
+
+.approval-alert {
+    animation: approval-alert 1.2s ease-in-out infinite;
+}
+
+.approval-alert-dot {
+    width: 0.55rem;
+    height: 0.55rem;
+    flex: none;
+    border-radius: 999px;
+    background: #b24a38;
+    animation: early-due-blink 1.1s steps(2, end) infinite;
+}
+
 @media (prefers-reduced-motion: reduce) {
     .early-due,
-    .early-due-dot {
+    .early-due-dot,
+    .approval-alert,
+    .approval-alert-dot {
         animation: none;
     }
 }

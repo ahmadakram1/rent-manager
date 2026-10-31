@@ -65,7 +65,7 @@ class UserRequest extends FormRequest
         return [
             'username.unique' => 'اسم المستخدم مستعمل.',
             'username.regex' => 'اسم المستخدم حروف وأرقام فقط، بدون مسافات.',
-            'password.min' => 'كلمة المرور ٨ أحرف على الأقل.',
+            'password.min' => 'كلمة المرور 8 أحرف على الأقل.',
             'password.confirmed' => 'تأكيد كلمة المرور غير مطابق.',
             'property_ids.*.exists' => 'أحد العقارات المحددة غير موجود.',
             'property_ids.*.integer' => 'العقار غير صالح.',

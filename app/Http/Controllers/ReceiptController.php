@@ -131,6 +131,7 @@ class ReceiptController extends Controller
                 'check_number' => $receipt->check_number,
                 'check_due_on' => $receipt->check_due_on?->toDateString(),
                 'coverage' => $receipt->displayCoverage(),
+                'awaiting_approval' => (bool) $receipt->payment?->awaitsApproval(),
                 'notes' => $receipt->notes,
                 'signatures' => array_values(array_filter([
                     $receipt->payer_signature_path ? 'payer' : null,

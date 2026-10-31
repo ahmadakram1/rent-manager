@@ -87,7 +87,26 @@ export default function Show({ lease, charges, deposits = [], contract_checks = 
                         تحصيل
                     </Link>
                 ) : null}
-                {lease.can_end ? (
+                {lease.can_end && !lease.active ? (
+                    Number(lease.remaining) > 0 ? (
+                        <Link
+                            href={`/collections/create?lease=${lease.id}&finish=1&return=${encodeURIComponent(`/leases/${lease.id}`)}`}
+                            className={btn}
+                        >
+                            إنهاء
+                        </Link>
+                    ) : (
+                        <button type="button" className={btn} onClick={() => { setClearanceName(''); setClosing(true); }}>
+                            إنهاء
+                        </button>
+                    )
+                ) : null}
+                {!lease.active ? (
+                    <Link href={`/leases/${lease.id}/renew`} className={btnOutline}>
+                        تجديد
+                    </Link>
+                ) : null}
+                {lease.can_end && lease.active ? (
                     Number(lease.overdue) > 0 ? (
                         <Link
                             href={`/collections/create?lease=${lease.id}&closing=1&return=${encodeURIComponent(`/leases/${lease.id}`)}`}
@@ -100,7 +119,7 @@ export default function Show({ lease, charges, deposits = [], contract_checks = 
                             إغلاق العقد
                         </button>
                     )
-                ) : (
+                ) : lease.can_end ? null : (
                     <button
                         type="button"
                         className={btnOutline}

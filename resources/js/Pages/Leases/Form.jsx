@@ -6,9 +6,19 @@ import EmiratesIdInput from '../../Components/EmiratesIdInput';
 import Field from '../../Components/Field';
 import PropertySelect from '../../Components/PropertySelect';
 import AppLayout from '../../Layouts/AppLayout';
+import { formatDate } from '../../lib/format';
 import { endDateFromStart, paymentPlan } from '../../lib/leaseDates';
 import { formatAmountInput, plainAmount } from '../../lib/moneyInput';
 import { btn, input, panel } from '../../lib/ui';
+
+function Choice({ name, checked, onChange, children }) {
+    return (
+        <label className={`inline-flex cursor-pointer items-center justify-center rounded-lg border px-3 py-1.5 text-sm font-medium transition ${checked ? 'border-pine bg-pine text-paper' : 'border-sand-deep bg-white text-ink hover:bg-mist'}`}>
+            <input type="radio" name={name} className="sr-only" checked={checked} onChange={onChange} />
+            {children}
+        </label>
+    );
+}
 
 const emptyTenant = {
     name: '',
@@ -23,7 +33,7 @@ const emptyTenant = {
     notes: '',
 };
 
-export default function Form({ lease, units, tenants, suggested_start, suggested_end, locked, banks = [], kinds = [], nationalities = [] }) {
+export default function Form({ lease, units, tenants, suggested_start, suggested_end, locked, banks = [], kinds = [], nationalities = [], renewal = null }) {
     const editing = Boolean(lease?.id);
     const [idError, setIdError] = useState('');
     const [idNote, setIdNote] = useState('');
@@ -131,12 +141,23 @@ export default function Form({ lease, units, tenants, suggested_start, suggested
     };
 
     const days = Array.from({ length: 28 }, (_, index) => index + 1);
+    const tenantLabel = (item) => (item.phone ? `${item.name} — ${item.phone}` : item.name);
+    const pickTenant = (id) => {
+        const tenant = tenants.find((item) => String(item.id) === String(id));
+        const next = { ...dataRef.current, tenant_id: id };
+        if (editing) {
+            next.tenant_phone = tenant?.phone || '';
+        }
+        form.setData(next);
+    };
 
     return (
-        <AppLayout title={editing ? 'تعديل العقد' : 'عقد جديد'}>
+        <AppLayout title={editing ? 'تعديل العقد' : (renewal ? 'تجديد العقد' : 'عقد جديد')}>
             <form onSubmit={submit} className={panel}>
-                <p className="help">العقد سنوي. اختر عدد الدفعات من ١ إلى ١٢، وتُقسَّم قيمة السنة عليها. إذا دُفع جزء من دفعة يبقى الباقي مطلوبًا.</p>
-                {!editing ? <p className="help">اختر مستأجرًا موجودًا، أو أدخل بياناته هنا مع العقد في الصفحة نفسها.</p> : null}
+                {renewal ? (
+                    <p className="help">تجديد عقد {renewal.tenant} الذي انتهى في {formatDate(renewal.until)}. هذا عقد جديد بنفس المستأجر والوحدة. العقد السابق يبقى قائمًا حتى تضغط إنهاء، وإذا بقي عليه مبلغ يُحصَّل قبل الإنهاء.</p>
+                ) : null}
+                <p className="help">العقد سنوي. عدد الدفعات من 1 إلى 12، وتُقسَّم قيمة السنة عليها.</p>
                 {!editing && units.length === 0 ? (
                     <p className="font-bold text-clay">لا توجد وحدة شاغرة. كل الوحدات عليها عقد ساري، ولا يمكن فتح عقد جديد قبل ما تفضى وحدة.</p>
                 ) : null}
@@ -147,73 +168,69 @@ export default function Form({ lease, units, tenants, suggested_start, suggested
                         <p>{lease.unit_label}</p>
                     </>
                 ) : (
-                    <div className="grid gap-4 md:grid-cols-2">
-                        <Field label="الوحدة" required error={form.errors.unit_id}>
-                            <PropertySelect
-                                properties={units}
-                                value={form.data.unit_id}
-                                onChange={(id) => form.setData('unit_id', id)}
-                                optionLabel={(item) => item.label}
-                                searchPlaceholder="ابحث عن وحدة"
-                                emptyLabel="اختر الوحدة الشاغرة"
-                                placeholder="اختر الوحدة الشاغرة"
-                            />
-                        </Field>
-                        {editing ? (
-                            <Field label="المستأجر" required error={form.errors.tenant_id}>
-                                <select className={input} value={form.data.tenant_id} onChange={(event) => {
-                                    const id = event.target.value;
-                                    const tenant = tenants.find((item) => String(item.id) === String(id));
-                                    form.setData({
-                                        ...form.data,
-                                        tenant_id: id,
-                                        tenant_phone: tenant?.phone || '',
-                                    });
-                                }}>
-                                    <option value="">اختر المستأجر</option>
-                                    {tenants.map((tenant) => (
-                                        <option key={tenant.id} value={tenant.id}>
-                                            {tenant.name}
-                                        </option>
-                                    ))}
-                                </select>
+                    <section className="space-y-4">
+                        <h2 className="text-sm font-semibold text-muted">الوحدة والمستأجر</h2>
+                        <div className="grid gap-4 md:grid-cols-2">
+                            <Field label="الوحدة" required error={form.errors.unit_id}>
+                                <PropertySelect
+                                    properties={units}
+                                    value={form.data.unit_id}
+                                    onChange={(id) => form.setData('unit_id', id)}
+                                    optionLabel={(item) => item.label}
+                                    searchPlaceholder="ابحث عن وحدة"
+                                    emptyLabel="اختر الوحدة الشاغرة"
+                                    placeholder="اختر الوحدة الشاغرة"
+                                />
                             </Field>
-                        ) : (
-                            <Field label="المستأجر" required error={form.errors.tenant_id}>
-                                <div className="grid gap-2 sm:grid-cols-2">
-                                    <label className="rounded-xl border border-sand-deep p-3 font-extrabold">
-                                        <input type="radio" className="ms-2" checked={form.data.tenant_mode === 'existing'} onChange={() => form.setData('tenant_mode', 'existing')} />
-                                        مستأجر موجود
-                                    </label>
-                                    <label className="rounded-xl border border-sand-deep p-3 font-extrabold">
-                                        <input type="radio" className="ms-2" checked={form.data.tenant_mode === 'new'} onChange={() => form.setData('tenant_mode', 'new')} />
-                                        مستأجر جديد
-                                    </label>
-                                </div>
-                                {form.data.tenant_mode === 'existing' ? (
-                                    <select className={`${input} mt-3`} value={form.data.tenant_id} onChange={(event) => form.setData('tenant_id', event.target.value)}>
-                                        <option value="">اختر المستأجر</option>
-                                        {tenants.map((tenant) => (
-                                            <option key={tenant.id} value={tenant.id}>
-                                                {tenant.name}
-                                            </option>
-                                        ))}
-                                    </select>
-                                ) : null}
-                            </Field>
-                        )}
-                    </div>
+                            {editing ? (
+                                <Field label="المستأجر" required error={form.errors.tenant_id}>
+                                    <PropertySelect
+                                        properties={tenants}
+                                        value={form.data.tenant_id}
+                                        onChange={pickTenant}
+                                        optionLabel={tenantLabel}
+                                        searchPlaceholder="ابحث باسم المستأجر أو الهاتف"
+                                        emptyLabel="اختر المستأجر"
+                                        placeholder="اختر المستأجر"
+                                    />
+                                </Field>
+                            ) : (
+                                <Field label="المستأجر" required error={form.data.tenant_mode === 'existing' ? form.errors.tenant_id : undefined}>
+                                    <div className="flex flex-wrap gap-2">
+                                        <Choice name="tenant_mode" checked={form.data.tenant_mode === 'existing'} onChange={() => form.setData('tenant_mode', 'existing')}>
+                                            موجود
+                                        </Choice>
+                                        <Choice name="tenant_mode" checked={form.data.tenant_mode === 'new'} onChange={() => form.setData('tenant_mode', 'new')}>
+                                            جديد
+                                        </Choice>
+                                    </div>
+                                    {form.data.tenant_mode === 'existing' ? (
+                                        <div className="mt-2">
+                                            <PropertySelect
+                                                properties={tenants}
+                                                value={form.data.tenant_id}
+                                                onChange={pickTenant}
+                                                optionLabel={tenantLabel}
+                                                searchPlaceholder="ابحث باسم المستأجر أو الهاتف"
+                                                emptyLabel="اختر المستأجر"
+                                                placeholder="اختر المستأجر"
+                                            />
+                                        </div>
+                                    ) : null}
+                                </Field>
+                            )}
+                        </div>
+                    </section>
                 )}
                 {!editing && form.data.tenant_mode === 'new' ? (
                     <div className="space-y-4 rounded-2xl border border-sand-deep p-4">
-                        <p className="font-extrabold">بيانات المستأجر الجديد</p>
+                        <p className="text-sm font-semibold text-muted">بيانات المستأجر الجديد</p>
                         <Field label="النوع" required error={form.errors['tenant.kind']}>
-                            <div className="grid gap-2 sm:grid-cols-2">
+                            <div className="flex flex-wrap gap-2">
                                 {kinds.map((kind) => (
-                                    <label key={kind.value} className="rounded-xl border border-sand-deep p-3 font-extrabold">
-                                        <input type="radio" className="ms-2" checked={form.data.tenant.kind === kind.value} onChange={() => setTenant('kind', kind.value)} />
+                                    <Choice key={kind.value} name="tenant_kind" checked={form.data.tenant.kind === kind.value} onChange={() => setTenant('kind', kind.value)}>
                                         {kind.label}
-                                    </label>
+                                    </Choice>
                                 ))}
                             </div>
                         </Field>
@@ -276,6 +293,8 @@ export default function Form({ lease, units, tenants, suggested_start, suggested
                         </Field>
                     </div>
                 ) : null}
+                <section className="space-y-3 border-t border-sand-deep/80 pt-3">
+                    <h2 className="text-sm font-semibold text-muted">مدة العقد</h2>
                 <div className="grid gap-4 sm:grid-cols-2">
                     <Field label="تاريخ البداية" required error={form.errors.start_date}>
                         <input
@@ -298,7 +317,10 @@ export default function Form({ lease, units, tenants, suggested_start, suggested
                         <input type="date" className={input} disabled={locked} value={form.data.end_date} onChange={(event) => form.setData('end_date', event.target.value)} />
                     </Field>
                 </div>
-                <div className="grid gap-4 md:grid-cols-2">
+                </section>
+                <section className="space-y-3 border-t border-sand-deep/80 pt-3">
+                    <h2 className="text-sm font-semibold text-muted">الإيجار</h2>
+                <div className="grid gap-4 md:grid-cols-3">
                 <Field label="الإيجار السنوي" required error={form.errors.annual_rent}>
                     <AmountInput disabled={locked} value={form.data.annual_rent} onChange={(value) => form.setData('annual_rent', value)} />
                 </Field>
@@ -312,12 +334,12 @@ export default function Form({ lease, units, tenants, suggested_start, suggested
                 <Field label="يوم الاستحقاق" required error={form.errors.due_day}>
                     <select className={input} disabled={locked} value={form.data.due_day} onChange={(event) => form.setData('due_day', event.target.value)}>
                         {days.map((day) => (
-                            <option key={day} value={day}>
-                                {day}
-                            </option>
+                            <option key={day} value={day}>يوم {day}</option>
                         ))}
                     </select>
                 </Field>
+                </div>
+                <div className="grid gap-4 md:grid-cols-2">
                 <Field label="رقم العقد" error={form.errors.contract_number}>
                     <input className={input} value={form.data.contract_number} onChange={(event) => form.setData('contract_number', event.target.value)} />
                 </Field>
@@ -327,19 +349,20 @@ export default function Form({ lease, units, tenants, suggested_start, suggested
                     </Field>
                 ) : null}
                 </div>
+                </section>
                 {!locked ? (
-                    <Field label="طريقة الدفعات" required error={form.errors.instrument}>
-                        <div className="grid gap-2 sm:grid-cols-2">
-                            <label className="rounded-xl border border-sand-deep p-3 font-extrabold">
-                                <input type="radio" className="ms-2" checked={form.data.instrument === 'later'} onChange={() => form.setData('instrument', 'later')} />
-                                تحصيل عند الاستحقاق
-                            </label>
-                            <label className="rounded-xl border border-sand-deep p-3 font-extrabold">
-                                <input type="radio" className="ms-2" checked={form.data.instrument === 'checks'} onChange={() => form.setData('instrument', 'checks')} />
+                    <section className="space-y-3 border-t border-sand-deep/80 pt-3">
+                        <h2 className="text-sm font-semibold text-muted">طريقة الدفع</h2>
+                        <div className="flex flex-wrap gap-2">
+                            <Choice name="instrument" checked={form.data.instrument === 'later'} onChange={() => form.setData('instrument', 'later')}>
+                                عند الاستحقاق
+                            </Choice>
+                            <Choice name="instrument" checked={form.data.instrument === 'checks'} onChange={() => form.setData('instrument', 'checks')}>
                                 شيكات مع العقد
-                            </label>
+                            </Choice>
                         </div>
-                    </Field>
+                        {form.errors.instrument ? <p className="text-sm font-medium text-clay">{form.errors.instrument}</p> : null}
+                    </section>
                 ) : null}
                 {!locked && form.data.instrument === 'checks' ? (
                     <ContractChecks
@@ -350,7 +373,7 @@ export default function Form({ lease, units, tenants, suggested_start, suggested
                     />
                 ) : null}
                 <Field label="ملاحظات" error={form.errors.notes}>
-                    <textarea className={input} rows="3" value={form.data.notes} onChange={(event) => form.setData('notes', event.target.value)} />
+                    <textarea className={input} rows="2" value={form.data.notes} onChange={(event) => form.setData('notes', event.target.value)} />
                 </Field>
                 <div className="flex gap-3">
                     <button className={btn} disabled={form.processing || (!editing && units.length === 0)}>

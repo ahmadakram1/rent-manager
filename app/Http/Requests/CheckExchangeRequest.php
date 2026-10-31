@@ -51,6 +51,7 @@ class CheckExchangeRequest extends FormRequest
     public function rules(): array
     {
         $optional = (bool) $this->user()?->is_admin;
+        $link = $this->input('payer_sign_mode') === 'link';
         $png = ['string', 'regex:/^data:image\/png;base64,[A-Za-z0-9+\/=]+$/'];
 
         return [
@@ -58,7 +59,10 @@ class CheckExchangeRequest extends FormRequest
             'amount' => ['required_if:mode,partial', 'nullable', 'numeric', 'regex:/^\d+(\.\d{1,2})?$/'],
             'paid_on' => ['required', 'date', 'before_or_equal:today'],
             'notes' => ['nullable', 'string', 'max:1000'],
-            'payer_signature' => array_merge([$optional ? 'nullable' : 'required'], $png),
+            'payer_sign_mode' => ['nullable', Rule::in(['pad', 'link'])],
+            'sign_duration' => [$link ? 'required' : 'nullable', Rule::in(['24h', '3d', '7d', 'until'])],
+            'sign_until' => ['required_if:sign_duration,until', 'nullable', 'date', 'after_or_equal:today', 'before_or_equal:'.now()->timezone('Asia/Dubai')->addDays(30)->toDateString()],
+            'payer_signature' => array_merge([$optional || $link ? 'nullable' : 'required'], $png),
             'receiver_signature' => array_merge(['required'], $png),
             'accountant_signature' => array_merge([$optional ? 'nullable' : 'required'], $png),
         ];
@@ -105,7 +109,9 @@ class CheckExchangeRequest extends FormRequest
             'amount.required' => 'المبلغ المسدد مطلوب.',
             'amount.numeric' => 'المبلغ المسدد يجب أن يكون رقمًا.',
             'amount.regex' => 'المبلغ المسدد يجب أن يكون رقمًا بمنزلتين عشريتين كحد أقصى.',
-            'payer_signature.required' => 'توقيع المستأجر مطلوب.',
+            'payer_signature.required' => 'وقّع المستأجر هنا، أو اختر رابط للمستأجر.',
+            'sign_duration.required' => 'اختر مدة رابط التوقيع.',
+            'sign_until.required_if' => 'حدد تاريخ انتهاء الرابط.',
             'receiver_signature.required' => 'توقيع المستلم مطلوب.',
             'accountant_signature.required' => 'توقيع المحاسب مطلوب.',
         ];

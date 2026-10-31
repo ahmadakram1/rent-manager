@@ -34,6 +34,7 @@ class IncomeService
         // Exchange receipts are never added here.
         $cash = Payment::query()
             ->where('method', PaymentMethod::Cash)
+            ->whereNotNull('approved_at')
             ->where('paid_on', '>=', $start)
             ->where('paid_on', '<=', $end)
             ->tap(fn ($query) => $this->limitPayments($query, $propertyId, $unitId))
@@ -128,6 +129,10 @@ class IncomeService
 
     public function servicesBetween(string $start, string $end, ?int $propertyId = null, ?int $unitId = null): string
     {
+        if ($unitId) {
+            return '0.00';
+        }
+
         $from = $start;
         $to = $end;
         $sum = ServiceContract::query()

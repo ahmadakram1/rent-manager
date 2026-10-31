@@ -10,7 +10,6 @@ use App\Models\Lease;
 use App\Models\RentCharge;
 use App\Models\ServiceContract;
 use App\Models\Unit;
-use App\Support\ArabicDate;
 use Carbon\CarbonInterface;
 
 class AlertService
@@ -76,7 +75,7 @@ class AlertService
             $alerts[] = [
                 'tone' => 'warning',
                 'title' => 'يوم الاستحقاق',
-                'body' => 'استحقاق اليوم: '.$charge->lease->tenant->name.' — '.ArabicDate::period($charge->year, $charge->month),
+                'body' => 'استحقاق اليوم: '.$charge->lease->tenant->name.' — '.$charge->due_date->format('d/m/Y'),
                 'href' => '/collections/create?lease='.$charge->lease_id.'&charge='.$charge->id,
             ];
         }

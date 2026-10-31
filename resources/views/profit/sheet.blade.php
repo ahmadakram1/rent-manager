@@ -77,7 +77,7 @@
 @empty
     <table class="section" cellspacing="0" cellpadding="0">
         <tr>
-            <td class="label">لا توجد عقارات في هذا التقرير.</td>
+            <td class="label">لا حركة في هذه الفترة.</td>
         </tr>
     </table>
     <table class="gap" cellspacing="0" cellpadding="0"><tr><td>&nbsp;</td></tr></table>

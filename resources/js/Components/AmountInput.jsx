@@ -1,4 +1,5 @@
 import { useLayoutEffect, useRef } from 'react';
+import { toLatinDigits } from '../lib/latinDigits';
 import { boundAmountInput, caretAfterFormat, formatAmountInput } from '../lib/moneyInput';
 import { input } from '../lib/ui';
 
@@ -32,7 +33,7 @@ export default function AmountInput({ value, onChange, onBlur, disabled = false,
             value={value}
             onBlur={onBlur}
             onChange={(event) => {
-                const raw = event.target.value;
+                const raw = toLatinDigits(event.target.value);
                 const formatted = maximum == null ? formatAmountInput(raw) : boundAmountInput(raw, maximum);
                 const hitCap = maximum != null && formatted === formatAmountInput(maximum) && formatAmountInput(raw) !== formatted;
                 event.target.value = formatted;

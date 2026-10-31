@@ -1,6 +1,7 @@
 <?php
 
 use App\Http\Controllers\ActivityLogController;
+use App\Http\Controllers\ApprovalController;
 use App\Http\Controllers\Auth\LoginController;
 use App\Http\Controllers\CollectionController;
 use App\Http\Controllers\ContractImportController;
@@ -49,12 +50,15 @@ Route::middleware('auth')->group(function () {
     Route::middleware('admin')->group(function () {
         Route::get('/password', [PasswordController::class, 'edit'])->name('password.edit');
         Route::put('/password', [PasswordController::class, 'update'])->name('password.update');
+        Route::get('/approvals', [ApprovalController::class, 'index'])->name('approvals.index');
+        Route::post('/approvals/{payment}/approve', [ApprovalController::class, 'approve'])->name('approvals.approve');
+        Route::post('/approvals/{payment}/withdraw', [ApprovalController::class, 'withdraw'])->name('approvals.withdraw');
         Route::get('/activity-logs', [ActivityLogController::class, 'index'])->name('activity-logs.index');
         Route::resource('users', UserController::class)->except(['show']);
+        Route::resource('property-types', PropertyTypeController::class)->except(['show']);
     });
 
     Route::middleware('permission:properties')->group(function () {
-        Route::resource('property-types', PropertyTypeController::class)->except(['show']);
         Route::resource('properties', PropertyController::class)->only(['create', 'store', 'destroy']);
     });
 
@@ -91,6 +95,7 @@ Route::middleware('auth')->group(function () {
         Route::get('/deposits/{deposit}/return', [DepositController::class, 'returnForm'])->name('deposits.return');
         Route::post('/deposits/{deposit}/return', [DepositController::class, 'returnDeposit'])->name('deposits.return.store');
         Route::post('/deposit-checks/{depositCheck}/settle', [DepositController::class, 'settle'])->name('deposit-checks.settle');
+        Route::get('/leases/{lease}/renew', [LeaseController::class, 'renew'])->name('leases.renew');
         Route::post('/leases/{lease}/end', [LeaseController::class, 'end'])->name('leases.end');
         Route::post('/leases/{lease}/reopen', [LeaseController::class, 'reopen'])->name('leases.reopen');
         Route::post('/charges/{charge}/defer', [LeaseController::class, 'defer'])->name('charges.defer');
