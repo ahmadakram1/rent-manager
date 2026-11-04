@@ -8,6 +8,7 @@ use App\Models\RentCharge;
 use App\Models\Unit;
 use App\Support\ChargeRows;
 use App\Support\LeaseBalances;
+use App\Support\PrintDocument;
 use App\Support\PropertyScope;
 use Illuminate\Contracts\View\View;
 use Illuminate\Http\Request;
@@ -107,20 +108,26 @@ class StatementController extends Controller
         PropertyScope::authorizeUnit($unit);
         [$unit, $lease, $charges] = $this->sheet($unit);
 
-        return view('prints.sheet', [
-            'title' => 'كشف حساب',
-            'subtitle' => $unit->placeLine(),
-            'rows' => [
-                ['المستأجر', $lease->tenant->name],
-                ['قيمة العقد', (string) ($lease->annual_rent ?: bcmul((string) $lease->monthly_rent, (string) ($lease->payment_count ?: 12), 2)).' درهم'],
-                ['المتبقي', $lease->outstandingAmount().' درهم'],
-                ['المتأخر', $lease->overdueAmount().' درهم'],
-            ],
-            'lines' => collect($charges)->map(function (array $charge) {
-                $line = $charge['period'].' — مستحق '.$charge['due_date'].' — '.$charge['amount'].' — مدفوع '.$charge['paid_amount'].' — متبقي '.$charge['remaining'].' — '.$charge['label'];
+        $contractValue = (string) ($lease->annual_rent ?: bcmul((string) $lease->monthly_rent, (string) ($lease->payment_count ?: 12), 2));
+        $fields = [
+            PrintDocument::field('Tenant', 'المستأجر', $lease->tenant->name),
+            PrintDocument::field('Contract value', 'قيمة العقد', PrintDocument::money($contractValue)),
+            PrintDocument::field('Outstanding', 'المتبقي', PrintDocument::money($lease->outstandingAmount())),
+            PrintDocument::field('Overdue', 'المتأخر', PrintDocument::money($lease->overdueAmount())),
+        ];
+        foreach ($charges as $charge) {
+            $line = $charge['period'].' — مستحق '.$charge['due_date'].' — '.$charge['amount'].' — مدفوع '.$charge['paid_amount'].' — متبقي '.$charge['remaining'].' — '.$charge['label'];
+            if ($charge['paid_before_due']) {
+                $line .= ' — لم يحين موعدها بعد';
+            }
+            $fields[] = PrintDocument::field('Charge', 'القسط', $line);
+        }
 
-                return $charge['paid_before_due'] ? $line.' — لم يحين موعدها بعد' : $line;
-            })->all(),
+        return view('prints.sheet', [
+            'title_ar' => 'كشف حساب',
+            'title_en' => 'Account statement',
+            'property' => $unit->placeLine(),
+            'fields' => $fields,
         ]);
     }
 
@@ -133,18 +140,23 @@ class StatementController extends Controller
         $rows = ChargeRows::make(collect([$charge->load('allocations')]), false);
         $row = $rows[0];
 
+        $fields = [
+            PrintDocument::field('Period', 'الفترة', $row['period']),
+            PrintDocument::field('Due date', 'الاستحقاق', $row['due_date']),
+            PrintDocument::field('Amount', 'المبلغ', PrintDocument::money($row['amount'])),
+            PrintDocument::field('Paid', 'المدفوع', PrintDocument::money($row['paid_amount'])),
+            PrintDocument::field('Remaining', 'المتبقي', PrintDocument::money($row['remaining'])),
+            PrintDocument::field('Status', 'الحالة', $row['label']),
+        ];
+        if ($row['paid_before_due']) {
+            $fields[] = PrintDocument::field('Note', 'ملاحظة', 'لم يحين موعدها بعد');
+        }
+
         return view('prints.sheet', [
-            'title' => 'دفعة من كشف الحساب',
-            'subtitle' => $unit->placeLine(),
-            'rows' => [
-                ['الفترة', $row['period']],
-                ['الاستحقاق', $row['due_date']],
-                ['المبلغ', $row['amount'].' درهم'],
-                ['المدفوع', $row['paid_amount'].' درهم'],
-                ['المتبقي', $row['remaining'].' درهم'],
-                ['الحالة', $row['label']],
-                ...($row['paid_before_due'] ? [['ملاحظة', 'لم يحين موعدها بعد']] : []),
-            ],
+            'title_ar' => 'دفعة من كشف الحساب',
+            'title_en' => 'Statement charge',
+            'property' => $unit->placeLine(),
+            'fields' => $fields,
         ]);
     }
 

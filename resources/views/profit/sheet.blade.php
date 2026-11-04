@@ -1,106 +1,34 @@
-<table class="mast" cellspacing="0" cellpadding="0">
-    <tr>
-        <td class="brand">بناية ومحلات يعقوب أحمد حسن</td>
-    </tr>
-    <tr>
-        <td class="title">تقرير الربح</td>
-    </tr>
-    <tr>
-        <td class="range-wrap">
-            <table class="range" cellspacing="0" cellpadding="0" dir="rtl" align="center">
-                <tr>
-                    <td class="rw">من</td>
-                    <td class="rd" dir="ltr">{{ $from }}</td>
-                    <td class="rw">إلى</td>
-                    <td class="rd" dir="ltr">{{ $to }}</td>
-                </tr>
-            </table>
-        </td>
-    </tr>
-</table>
+@php
+    $fields = [
+        \App\Support\PrintDocument::field('From', 'من', $from),
+        \App\Support\PrintDocument::field('To', 'إلى', $to),
+    ];
 
-<table class="gap" cellspacing="0" cellpadding="0"><tr><td>&nbsp;</td></tr></table>
+    foreach ($rows as $row) {
+        $fields[] = \App\Support\PrintDocument::field('Property', 'العقار', $row['name']);
+        $fields[] = \App\Support\PrintDocument::field('Income', 'الدخل', $row['income']);
+        $fields[] = \App\Support\PrintDocument::field('Expenses', 'المصروفات', $row['expenses']);
+        foreach ($row['expense_lines'] as $line) {
+            $fields[] = \App\Support\PrintDocument::field('Expense', 'مصروف', $line['date'].' — '.$line['title'].' — '.$line['amount']);
+        }
+        $fields[] = \App\Support\PrintDocument::field('Service contracts', 'عقود الخدمة المسددة', $row['services']);
+        foreach ($row['service_lines'] as $line) {
+            $fields[] = \App\Support\PrintDocument::field('Service', 'عقد خدمة', $line['title'].' — '.$line['amount']);
+        }
+        $fields[] = \App\Support\PrintDocument::field('Net', 'الصافي', $row['net']);
+    }
 
-@forelse ($rows as $row)
-    <table class="section property" cellspacing="0" cellpadding="0" dir="rtl">
-        <tr>
-            <td class="bar" colspan="2" bgcolor="#e6e6e6">{{ $row['name'] }}</td>
-        </tr>
-        <tr>
-            <td class="label">الدخل</td>
-            <td class="amount" dir="ltr" align="right">{{ $row['income'] }}</td>
-        </tr>
-        <tr>
-            <td class="label">المصروفات</td>
-            <td class="amount" dir="ltr" align="right">{{ $row['expenses'] }}</td>
-        </tr>
-        @forelse ($row['expense_lines'] as $line)
-            <tr class="line">
-                <td class="label detail">
-                    <table class="bits" cellspacing="0" cellpadding="0" dir="rtl">
-                        <tr>
-                            <td class="bit-date" dir="ltr">{{ $line['date'] }}</td>
-                            <td class="bit-sep">—</td>
-                            <td class="bit-title">{{ $line['title'] }}</td>
-                        </tr>
-                    </table>
-                </td>
-                <td class="amount detail" dir="ltr" align="right">{{ $line['amount'] }}</td>
-            </tr>
-        @empty
-            <tr class="line">
-                <td class="label detail">لا مصروفات</td>
-                <td class="amount detail"></td>
-            </tr>
-        @endforelse
-        <tr>
-            <td class="label">عقود الخدمة المسددة</td>
-            <td class="amount" dir="ltr" align="right">{{ $row['services'] }}</td>
-        </tr>
-        @forelse ($row['service_lines'] as $line)
-            <tr class="line">
-                <td class="label detail">{{ $line['title'] }}</td>
-                <td class="amount detail" dir="ltr" align="right">{{ $line['amount'] }}</td>
-            </tr>
-        @empty
-            <tr class="line">
-                <td class="label detail">لا عقود</td>
-                <td class="amount detail"></td>
-            </tr>
-        @endforelse
-        <tr class="net">
-            <td class="label">الصافي</td>
-            <td class="amount" dir="ltr" align="right">{{ $row['net'] }}</td>
-        </tr>
-    </table>
-    <table class="gap" cellspacing="0" cellpadding="0"><tr><td>&nbsp;</td></tr></table>
-@empty
-    <table class="section" cellspacing="0" cellpadding="0">
-        <tr>
-            <td class="label">لا حركة في هذه الفترة.</td>
-        </tr>
-    </table>
-    <table class="gap" cellspacing="0" cellpadding="0"><tr><td>&nbsp;</td></tr></table>
-@endforelse
+    if ($rows === []) {
+        $fields[] = \App\Support\PrintDocument::field('Activity', 'الحركة', 'لا حركة في هذه الفترة.');
+    }
 
-<table class="section totals" cellspacing="0" cellpadding="0" dir="rtl">
-    <tr>
-        <td class="bar bar-total" colspan="2" bgcolor="#d4d4d4">المجموع</td>
-    </tr>
-    <tr>
-        <td class="label">الدخل</td>
-        <td class="amount" dir="ltr" align="right">{{ $totals['income'] }}</td>
-    </tr>
-    <tr>
-        <td class="label">المصروفات</td>
-        <td class="amount" dir="ltr" align="right">{{ $totals['expenses'] }}</td>
-    </tr>
-    <tr>
-        <td class="label">عقود الخدمة المسددة</td>
-        <td class="amount" dir="ltr" align="right">{{ $totals['services'] }}</td>
-    </tr>
-    <tr class="net grand">
-        <td class="label">الصافي</td>
-        <td class="amount" dir="ltr" align="right">{{ $totals['net'] }}</td>
-    </tr>
-</table>
+    $fields[] = \App\Support\PrintDocument::field('Total income', 'مجموع الدخل', $totals['income']);
+    $fields[] = \App\Support\PrintDocument::field('Total expenses', 'مجموع المصروفات', $totals['expenses']);
+    $fields[] = \App\Support\PrintDocument::field('Total services', 'مجموع عقود الخدمة', $totals['services']);
+    $fields[] = \App\Support\PrintDocument::field('Total net', 'الصافي', $totals['net']);
+@endphp
+@include('prints.bilingual', [
+    'title_ar' => 'تقرير الربح',
+    'title_en' => 'Profit report',
+    'fields' => $fields,
+])

@@ -25,13 +25,13 @@ class ProfitReportPdfService
         $pdf = new Mpdf([
             'mode' => 'utf-8',
             'format' => 'A4',
-            'margin_left' => 12,
-            'margin_right' => 12,
-            'margin_top' => 12,
-            'margin_bottom' => 12,
+            'margin_left' => 10,
+            'margin_right' => 10,
+            'margin_top' => 10,
+            'margin_bottom' => 10,
             'margin_header' => 0,
             'margin_footer' => 0,
-            'directionality' => 'rtl',
+            'directionality' => 'ltr',
             'default_font' => 'xbriyaz',
             'fontDir' => array_merge($fontDirs, [resource_path('fonts')]),
             'fontdata' => $fontData + [
@@ -44,9 +44,8 @@ class ProfitReportPdfService
             ],
             'tempDir' => $directory,
         ]);
-        $pdf->SetDirectionality('rtl');
         $pdf->useSubstitutions = true;
-        $pdf->backupSubsFont = ['dejavusans'];
+        $pdf->backupSubsFont = ['xbriyaz'];
         $pdf->SetTitle('تقرير الربح');
         $pdf->SetHTMLHeader('');
         $pdf->SetHTMLFooter('');

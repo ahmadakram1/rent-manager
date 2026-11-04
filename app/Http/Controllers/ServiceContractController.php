@@ -6,6 +6,7 @@ use App\Http\Requests\ServiceContractRequest;
 use App\Models\Property;
 use App\Models\ServiceContract;
 use App\Services\ActivityLogger;
+use App\Support\PrintDocument;
 use App\Support\PropertyScope;
 use Illuminate\Http\RedirectResponse;
 use Inertia\Inertia;
@@ -155,18 +156,23 @@ class ServiceContractController extends Controller
         PropertyScope::authorizeService($serviceContract);
         $serviceContract->load('property');
 
+        $fields = [
+            PrintDocument::field('Description', 'البيان', $serviceContract->title),
+            PrintDocument::field('Provider', 'الجهة', $serviceContract->provider_name),
+            PrintDocument::field('From', 'من', PrintDocument::date($serviceContract->start_date)),
+            PrintDocument::field('To', 'إلى', PrintDocument::date($serviceContract->end_date)),
+            PrintDocument::field('Contract value', 'قيمة العقد', PrintDocument::money((string) ($serviceContract->annual_fee ?? '0.00'))),
+            PrintDocument::field('Attachment', 'المرفق', $serviceContract->file_name),
+        ];
+        if (filled($serviceContract->notes)) {
+            $fields[] = PrintDocument::field('Notes', 'ملاحظات', $serviceContract->notes);
+        }
+
         return view('prints.sheet', [
-            'title' => 'عقد خدمة',
-            'subtitle' => $serviceContract->property->name,
-            'rows' => [
-                ['البيان', $serviceContract->title],
-                ['الجهة', $serviceContract->provider_name],
-                ['من', $serviceContract->start_date->toDateString()],
-                ['إلى', $serviceContract->end_date->toDateString()],
-                ['قيمة العقد', ($serviceContract->annual_fee ?? '0.00').' درهم'],
-                ['المرفق', $serviceContract->file_name ?: '—'],
-            ],
-            'note' => $serviceContract->notes,
+            'title_ar' => 'عقد خدمة',
+            'title_en' => 'Service contract',
+            'property' => $serviceContract->property->name,
+            'fields' => $fields,
         ]);
     }
 }

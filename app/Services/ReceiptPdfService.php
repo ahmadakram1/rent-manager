@@ -3,6 +3,7 @@
 namespace App\Services;
 
 use App\Models\Receipt;
+use App\Support\PrintDocument;
 use Illuminate\Support\Facades\Storage;
 use Mpdf\Config\ConfigVariables;
 use Mpdf\Config\FontVariables;
@@ -88,7 +89,7 @@ class ReceiptPdfService
             'amount' => $money($amount),
             'property' => $this->shown($receipt->property_name),
             'en' => [
-                'kicker' => 'Yaqoob Ahmed Hasan Building & Shops',
+                'kicker' => PrintDocument::officeEn(),
                 'title' => $copy['title_en'],
                 'number_label' => 'Receipt no.',
                 'amount_label' => 'Amount',
@@ -98,7 +99,7 @@ class ReceiptPdfService
                 'footer' => $copy['footer_en'],
             ],
             'ar' => [
-                'kicker' => 'بناية ومحلات يعقوب أحمد حسن',
+                'kicker' => PrintDocument::officeAr(),
                 'title' => $copy['title_ar'],
                 'number_label' => 'رقم السند',
                 'amount_label' => 'المبلغ',

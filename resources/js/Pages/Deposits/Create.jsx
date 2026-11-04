@@ -1,6 +1,8 @@
 import { useForm } from '@inertiajs/react';
 import AmountInput from '../../Components/AmountInput';
+import BankSelect from '../../Components/BankSelect';
 import Field from '../../Components/Field';
+import PayMethodToggle from '../../Components/PayMethodToggle';
 import CollectionSignatures from '../../Components/CollectionSignatures';
 import AppLayout from '../../Layouts/AppLayout';
 import { plainAmount } from '../../lib/moneyInput';
@@ -56,21 +58,14 @@ export default function Create({ lease, methods, banks = [], today, signatures_o
                 <Field label="مبلغ التأمين بالدرهم" required error={form.errors.amount}>
                     <AmountInput value={form.data.amount} onChange={(value) => form.setData('amount', value)} />
                 </Field>
-                <Field label="طريقة القبض" required error={form.errors.method}>
-                    <div className="grid gap-2 sm:grid-cols-2">
-                        {methods.map((method) => (
-                            <label key={method.value} className="rounded-xl border border-sand-deep p-2.5 text-sm font-extrabold md:rounded-2xl md:p-4 md:text-base">
-                                <input
-                                    type="radio"
-                                    className="ms-2"
-                                    checked={form.data.method === method.value}
-                                    onChange={() => form.setData('method', method.value)}
-                                />
-                                {method.label}
-                            </label>
-                        ))}
-                    </div>
-                </Field>
+                <div className="grid gap-3 sm:grid-cols-2">
+                    <Field label="طريقة القبض" required error={form.errors.method}>
+                        <PayMethodToggle methods={methods} value={form.data.method} onChange={(method) => form.setData('method', method)} />
+                    </Field>
+                    <Field label="تاريخ القبض" required error={form.errors.paid_on}>
+                        <input type="date" className={input} value={form.data.paid_on} onChange={(event) => form.setData('paid_on', event.target.value)} />
+                    </Field>
+                </div>
                 {form.data.method === 'check' ? (
                     <div className="space-y-4">
                         {form.errors.checks ? <p className="text-sm font-bold text-clay">{form.errors.checks}</p> : null}
@@ -89,12 +84,7 @@ export default function Create({ lease, methods, banks = [], today, signatures_o
                                         <input dir="ltr" className={`${input} text-end`} value={check.number} onChange={(event) => updateCheck(index, 'number', event.target.value)} />
                                     </Field>
                                     <Field label="البنك" required error={form.errors[`checks.${index}.bank`]}>
-                                        <select className={input} value={check.bank} onChange={(event) => updateCheck(index, 'bank', event.target.value)}>
-                                            <option value="">اختر البنك</option>
-                                            {banks.map((bank) => (
-                                                <option key={bank} value={bank}>{bank}</option>
-                                            ))}
-                                        </select>
+                                        <BankSelect banks={banks} value={check.bank} onChange={(bank) => updateCheck(index, 'bank', bank)} />
                                     </Field>
                                     <Field label="مبلغ الشيك" required error={form.errors[`checks.${index}.amount`]}>
                                         <AmountInput value={check.amount} onChange={(value) => updateCheck(index, 'amount', value)} />
@@ -110,9 +100,6 @@ export default function Create({ lease, methods, banks = [], today, signatures_o
                         </button>
                     </div>
                 ) : null}
-                <Field label="تاريخ القبض" required error={form.errors.paid_on}>
-                    <input type="date" className={input} value={form.data.paid_on} onChange={(event) => form.setData('paid_on', event.target.value)} />
-                </Field>
                 <Field label="ملاحظات" error={form.errors.notes}>
                     <textarea className={input} rows="2" value={form.data.notes} onChange={(event) => form.setData('notes', event.target.value)} />
                 </Field>

@@ -2,6 +2,10 @@
 
 return [
     'currency' => env('CURRENCY_LABEL', 'درهم'),
+    'office' => [
+        'ar' => 'بناية ومحلات يعقوب أحمد حسن',
+        'en' => 'Yaqoob Ahmed Hasan Building & Shops',
+    ],
     'alert_days' => (int) env('ALERT_DAYS', 30),
     'banks' => [
         'بنك أبوظبي الأول',

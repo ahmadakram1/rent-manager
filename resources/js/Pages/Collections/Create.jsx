@@ -1,7 +1,10 @@
 import { useForm } from '@inertiajs/react';
 import { useMemo } from 'react';
 import AmountInput from '../../Components/AmountInput';
+import BankSelect from '../../Components/BankSelect';
 import Field from '../../Components/Field';
+import PayMethodToggle from '../../Components/PayMethodToggle';
+import PropertySelect from '../../Components/PropertySelect';
 import Money from '../../Components/Money';
 import CollectionSignatures from '../../Components/CollectionSignatures';
 import AppLayout from '../../Layouts/AppLayout';
@@ -75,28 +78,29 @@ export default function Create({ leases, selected, suggested, return_to, methods
                 ) : (
                     <p className="help">إذا دفع المستأجر نصف المبلغ، مثل 30,000 من 60,000، يبقى النصف الآخر مطلوبًا ويُخصم من أقدم دفعة ثم التي تليها. ونفس الشيء داخل الشهر: يبقى المتبقي من تلك الدفعة مطلوبًا. الشيكات تُسجَّل في سند واحد ومجموعها يساوي المبلغ.</p>
                 )}
-                <Field label="العقد" required error={form.errors.lease_id}>
-                    <select
-                        className={input}
-                        value={form.data.lease_id}
-                        onChange={(event) => {
-                            const lease = leases.find((item) => String(item.id) === event.target.value);
-                            form.setData({
-                                ...form.data,
-                                lease_id: event.target.value,
-                                amount: lease ? formatAmountInput(lease.outstanding) : '',
-                                checks: form.data.checks.map((check, index) => (index === 0 ? { ...check, amount: lease ? formatAmountInput(lease.outstanding) : '' } : check)),
-                            });
-                        }}
-                    >
-                        <option value="">اختر العقد</option>
-                        {leases.map((lease) => (
-                            <option key={lease.id} value={lease.id}>
-                                {lease.label}
-                            </option>
-                        ))}
-                    </select>
-                </Field>
+                <div className="grid gap-3 sm:grid-cols-2">
+                    <Field label="العقد" required error={form.errors.lease_id}>
+                        <PropertySelect
+                            properties={leases.map((lease) => ({ ...lease, name: lease.label }))}
+                            value={form.data.lease_id}
+                            placeholder="اختر العقد"
+                            searchPlaceholder="ابحث عن مستأجر أو وحدة"
+                            optionLabel={(lease) => lease.label}
+                            onChange={(id) => {
+                                const lease = leases.find((item) => String(item.id) === String(id));
+                                form.setData({
+                                    ...form.data,
+                                    lease_id: id,
+                                    amount: lease ? formatAmountInput(lease.outstanding) : '',
+                                    checks: form.data.checks.map((check, index) => (index === 0 ? { ...check, amount: lease ? formatAmountInput(lease.outstanding) : '' } : check)),
+                                });
+                            }}
+                        />
+                    </Field>
+                    <Field label="المبلغ بالدرهم" required error={form.errors.amount}>
+                        <AmountInput value={form.data.amount} onChange={(value) => form.setData('amount', value)} />
+                    </Field>
+                </div>
                 {current ? (
                     <div className="grid gap-3 sm:grid-cols-3">
                         <div>
@@ -113,24 +117,14 @@ export default function Create({ leases, selected, suggested, return_to, methods
                         </div>
                     </div>
                 ) : null}
-                <Field label="المبلغ بالدرهم" required error={form.errors.amount}>
-                    <AmountInput value={form.data.amount} onChange={(value) => form.setData('amount', value)} />
-                </Field>
-                <Field label="طريقة التحصيل" required error={form.errors.method}>
-                    <div className="grid gap-2 sm:grid-cols-2">
-                        {methods.map((method) => (
-                            <label key={method.value} className="rounded-xl border border-sand-deep p-2.5 text-sm md:rounded-2xl md:p-4 md:text-base font-extrabold">
-                                <input
-                                    type="radio"
-                                    className="ms-2"
-                                    checked={form.data.method === method.value}
-                                    onChange={() => form.setData('method', method.value)}
-                                />
-                                {method.label}
-                            </label>
-                        ))}
-                    </div>
-                </Field>
+                <div className="grid gap-3 sm:grid-cols-2">
+                    <Field label="طريقة التحصيل" required error={form.errors.method}>
+                        <PayMethodToggle methods={methods} value={form.data.method} onChange={(method) => form.setData('method', method)} />
+                    </Field>
+                    <Field label="تاريخ القبض" required error={form.errors.paid_on}>
+                        <input type="date" className={input} value={form.data.paid_on} onChange={(event) => form.setData('paid_on', event.target.value)} />
+                    </Field>
+                </div>
                 {form.data.method === 'check' ? (
                     <div className="space-y-4">
                         {form.errors.checks ? <p className="text-sm font-bold text-clay">{form.errors.checks}</p> : null}
@@ -153,12 +147,7 @@ export default function Create({ leases, selected, suggested, return_to, methods
                                         <input dir="ltr" className={`${input} text-end`} value={check.number} onChange={(event) => updateCheck(index, 'number', event.target.value)} />
                                     </Field>
                                     <Field label="البنك" required error={form.errors[`checks.${index}.bank`]}>
-                                        <select className={input} value={check.bank} onChange={(event) => updateCheck(index, 'bank', event.target.value)}>
-                                            <option value="">اختر البنك</option>
-                                            {banks.map((bank) => (
-                                                <option key={bank} value={bank}>{bank}</option>
-                                            ))}
-                                        </select>
+                                        <BankSelect banks={banks} value={check.bank} onChange={(bank) => updateCheck(index, 'bank', bank)} />
                                     </Field>
                                     <Field label="مبلغ الشيك" required error={form.errors[`checks.${index}.amount`]}>
                                         <AmountInput value={check.amount} onChange={(value) => updateCheck(index, 'amount', value)} />
@@ -178,16 +167,9 @@ export default function Create({ leases, selected, suggested, return_to, methods
                         </button>
                     </div>
                 ) : null}
-                <div className="grid gap-4 lg:grid-cols-3">
-                    <Field label="تاريخ القبض" required error={form.errors.paid_on}>
-                        <input type="date" className={input} value={form.data.paid_on} onChange={(event) => form.setData('paid_on', event.target.value)} />
-                    </Field>
-                    <div className="lg:col-span-2">
-                        <Field label="ملاحظات" error={form.errors.notes}>
-                            <textarea className={input} rows="2" value={form.data.notes} onChange={(event) => form.setData('notes', event.target.value)} />
-                        </Field>
-                    </div>
-                </div>
+                <Field label="ملاحظات" error={form.errors.notes}>
+                    <textarea className={input} rows="2" value={form.data.notes} onChange={(event) => form.setData('notes', event.target.value)} />
+                </Field>
                 <CollectionSignatures form={form} optional={signatures_optional} />
                 <div className="flex gap-3">
                     <button className={btn} disabled={form.processing}>

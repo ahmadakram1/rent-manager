@@ -1,4 +1,5 @@
 import AmountInput from './AmountInput';
+import BankSelect from './BankSelect';
 import Field from './Field';
 import { input } from '../lib/ui';
 
@@ -17,12 +18,7 @@ export default function ContractChecks({ checks, banks, errors, onChange }) {
                             <input dir="ltr" className={`${input} text-end`} value={check.number} onChange={(event) => onChange(index, 'number', event.target.value)} />
                         </Field>
                         <Field label="البنك" required error={errors[`checks.${index}.bank`]}>
-                            <select className={input} value={check.bank} onChange={(event) => onChange(index, 'bank', event.target.value)}>
-                                <option value="">اختر البنك</option>
-                                {banks.map((bank) => (
-                                    <option key={bank} value={bank}>{bank}</option>
-                                ))}
-                            </select>
+                            <BankSelect banks={banks} value={check.bank} onChange={(bank) => onChange(index, 'bank', bank)} />
                         </Field>
                         <Field label="مبلغ الشيك" required error={errors[`checks.${index}.amount`]}>
                             <AmountInput value={check.amount} onChange={(value) => onChange(index, 'amount', value)} />

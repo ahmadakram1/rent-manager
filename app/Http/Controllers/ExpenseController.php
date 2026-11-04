@@ -9,6 +9,7 @@ use App\Models\Property;
 use App\Models\Unit;
 use App\Services\ActivityLogger;
 use App\Support\ArabicDate;
+use App\Support\PrintDocument;
 use App\Support\PropertyScope;
 use Carbon\Carbon;
 use Illuminate\Http\RedirectResponse;
@@ -214,19 +215,24 @@ class ExpenseController extends Controller
         PropertyScope::authorizeExpense($expense);
         $expense->load(['property', 'unit']);
 
+        $fields = [
+            PrintDocument::field('Description', 'البيان', $expense->title),
+            PrintDocument::field('Category', 'التصنيف', $expense->categoryLabel()),
+            PrintDocument::field('Unit', 'الوحدة', $expense->unit?->label ?: 'العقار كامل'),
+            PrintDocument::field('Payee', 'المستفيد', $expense->payee),
+            PrintDocument::field('Date', 'التاريخ', PrintDocument::date($expense->spent_on)),
+            PrintDocument::field('Amount', 'المبلغ', PrintDocument::money((string) $expense->amount)),
+            PrintDocument::field('Attachment', 'المرفق', $expense->file_name),
+        ];
+        if (filled($expense->notes)) {
+            $fields[] = PrintDocument::field('Notes', 'ملاحظات', $expense->notes);
+        }
+
         return view('prints.sheet', [
-            'title' => 'فاتورة مصروف',
-            'subtitle' => $expense->property->name,
-            'rows' => [
-                ['البيان', $expense->title],
-                ['التصنيف', $expense->categoryLabel()],
-                ['الوحدة', $expense->unit?->label ?: 'العقار كامل'],
-                ['المستفيد', $expense->payee ?: '—'],
-                ['التاريخ', $expense->spent_on->toDateString()],
-                ['المبلغ', $expense->amount.' درهم'],
-                ['المرفق', $expense->file_name ?: '—'],
-            ],
-            'note' => $expense->notes,
+            'title_ar' => 'فاتورة مصروف',
+            'title_en' => 'Expense',
+            'property' => $expense->property->name,
+            'fields' => $fields,
         ]);
     }
 }
