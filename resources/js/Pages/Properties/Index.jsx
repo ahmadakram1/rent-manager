@@ -15,7 +15,7 @@ export default function Index({ properties, filters }) {
 
     return (
         <AppLayout title="العقارات">
-            <div className="mb-3 flex flex-wrap items-center gap-2 sm:items-center sm:justify-between">
+            <div className="mb-3 flex flex-col gap-2 sm:flex-row sm:items-center">
                 <div className="min-w-0 flex-1">
                     <input
                         value={values.q}
@@ -25,7 +25,7 @@ export default function Index({ properties, filters }) {
                     />
                 </div>
                 {canCreate ? (
-                    <Link href="/properties/create" className={btn}>
+                    <Link href="/properties/create" className={`${btn} w-full shrink-0 sm:w-auto`}>
                         عقار جديد
                     </Link>
                 ) : null}

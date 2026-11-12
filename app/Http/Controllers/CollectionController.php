@@ -11,7 +11,6 @@ use App\Http\Requests\CollectionRequest;
 use App\Models\Check;
 use App\Models\Lease;
 use App\Models\Property;
-use App\Models\Receipt;
 use App\Models\RentCharge;
 use App\Models\Tenant;
 use App\Services\ActivityLogger;
@@ -47,16 +46,25 @@ class CollectionController extends Controller
         if (! in_array($year, $years, true)) {
             $year = $currentYear;
         }
-        $month = $request->integer('month') ?: $currentMonth;
-        if ($month < 1 || $month > 12) {
-            $month = $currentMonth;
+        $defaultTo = $year === $currentYear ? $currentMonth : 12;
+        $fromMonth = $request->integer('from') ?: ($request->query->has('month') ? (int) $request->query('month') : 1);
+        $toMonth = $request->integer('to') ?: ($request->query->has('month') ? (int) $request->query('month') : $defaultTo);
+        if ($fromMonth < 1 || $fromMonth > 12) {
+            $fromMonth = 1;
+        }
+        if ($toMonth < 1 || $toMonth > 12) {
+            $toMonth = $defaultTo;
+        }
+        if ($fromMonth > $toMonth) {
+            [$fromMonth, $toMonth] = [$toMonth, $fromMonth];
         }
 
-        $start = Carbon::create($year, $month, 1, 0, 0, 0, 'Asia/Dubai');
-        $end = $start->copy()->endOfMonth();
+        $start = Carbon::create($year, $fromMonth, 1, 0, 0, 0, 'Asia/Dubai');
+        $end = Carbon::create($year, $toMonth, 1, 0, 0, 0, 'Asia/Dubai')->endOfMonth();
         $todayText = $today->toDateString();
         $dueMonth = $this->visibleCharges($propertyId, $tenantId)
             ->whereBetween('due_date', [$start->toDateString(), $end->toDateString()])
+            ->where('due_date', '>=', $todayText)
             ->orderBy('due_date')
             ->orderBy('id')
             ->get();
@@ -64,10 +72,6 @@ class CollectionController extends Controller
         $overdue = $this->visibleCharges($propertyId, $tenantId)
             ->where('due_date', '<', $todayText)
             ->whereYear('due_date', $year)
-            ->where(function (Builder $query) use ($start, $end) {
-                $query->where('due_date', '<', $start->toDateString())
-                    ->orWhere('due_date', '>', $end->toDateString());
-            })
             ->orderBy('due_date')
             ->orderBy('id')
             ->get();
@@ -80,29 +84,13 @@ class CollectionController extends Controller
             ->orderBy('due_on'))
             ->get();
 
-        $receipts = PropertyScope::receipts(Receipt::query()
-            ->when($propertyId, function (Builder $query) use ($propertyId) {
-                $query->where(function (Builder $inner) use ($propertyId) {
-                    $inner->whereHas('payment.unit', fn (Builder $unit) => $unit->where('property_id', $propertyId))
-                        ->orWhereHas('deposit.unit', fn (Builder $unit) => $unit->where('property_id', $propertyId));
-                });
-            })
-            ->when($tenantId, function (Builder $query) use ($tenantId) {
-                $query->where(function (Builder $inner) use ($tenantId) {
-                    $inner->whereHas('payment', fn (Builder $payment) => $payment->where('tenant_id', $tenantId))
-                        ->orWhereHas('deposit', fn (Builder $deposit) => $deposit->where('tenant_id', $tenantId));
-                });
-            })
-            ->latest('id')
-            ->limit(8))
-            ->get();
-
         return Inertia::render('Collections/Index', [
             'filters' => [
                 'property' => $propertyId ? (string) $propertyId : '',
                 'tenant' => $tenantId ? (string) $tenantId : '',
                 'year' => (string) $year,
-                'month' => (string) $month,
+                'from' => (string) $fromMonth,
+                'to' => (string) $toMonth,
             ],
             'properties' => PropertyScope::properties(Property::query())->orderBy('name')->get(['id', 'name']),
             'tenants' => PropertyScope::tenants(Tenant::query())->orderBy('name')->get(['id', 'name']),
@@ -111,9 +99,7 @@ class CollectionController extends Controller
                 'value' => (string) $value,
                 'label' => ArabicDate::month($value),
             ])->all(),
-            'due_title' => $year === $currentYear && $month === $currentMonth
-                ? 'استحقاق هذا الشهر'
-                : 'استحقاق '.ArabicDate::month($month).' '.$year,
+            'due_title' => $this->dueTitle($fromMonth, $toMonth, $year, $currentYear, $currentMonth),
             'due_month' => $dueMonth->map(fn (RentCharge $charge) => $this->chargeRow($charge, $todayText))->values(),
             'overdue' => $overdue->map(fn (RentCharge $charge) => $this->chargeRow($charge, $todayText))->values(),
             'checks' => $checks->map(fn (Check $check) => [
@@ -129,14 +115,6 @@ class CollectionController extends Controller
                 'ready' => $check->due_on->lte(today()),
                 'status' => $check->status->value,
                 'status_label' => $check->status->label(),
-            ])->values(),
-            'receipts' => $receipts->map(fn (Receipt $receipt) => [
-                'id' => $receipt->id,
-                'number' => $receipt->formattedNumber(),
-                'payer_name' => $receipt->payer_name,
-                'amount' => (string) $receipt->amount,
-                'issued_on' => $receipt->issued_on->toDateString(),
-                'method_label' => $receipt->method_label,
             ])->values(),
         ]);
     }
@@ -412,6 +390,19 @@ class CollectionController extends Controller
         return PropertyScope::charges($this->openCharges()
             ->when($propertyId, fn (Builder $query) => $query->whereHas('lease.unit', fn (Builder $unit) => $unit->where('property_id', $propertyId)))
             ->when($tenantId, fn (Builder $query) => $query->whereHas('lease', fn (Builder $lease) => $lease->where('tenant_id', $tenantId))));
+    }
+
+    private function dueTitle(int $fromMonth, int $toMonth, int $year, int $currentYear, int $currentMonth): string
+    {
+        if ($fromMonth === $toMonth) {
+            if ($year === $currentYear && $fromMonth === $currentMonth) {
+                return 'استحقاق هذا الشهر';
+            }
+
+            return 'استحقاق '.ArabicDate::month($fromMonth).' '.$year;
+        }
+
+        return 'استحقاق من '.ArabicDate::month($fromMonth).' إلى '.ArabicDate::month($toMonth).' '.$year;
     }
 
     /**

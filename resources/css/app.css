@@ -27,10 +27,17 @@
     html {
         font-feature-settings: "locl" 0;
         font-variant-numeric: lining-nums;
+        overflow-x: clip;
     }
 
     body {
         line-height: 1.65;
+        overflow-x: clip;
+    }
+
+    input[type='date'] {
+        max-width: 100%;
+        min-width: 0;
     }
 }
 

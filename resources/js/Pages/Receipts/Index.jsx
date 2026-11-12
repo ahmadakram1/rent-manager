@@ -19,23 +19,67 @@ function SelectField({ label, value, options, onChange }) {
     return (
         <label className="block min-w-0">
             <span className="mb-1.5 block text-sm font-medium">{label}</span>
-            <span className="relative block">
-                <select className={`${input} appearance-none pe-9`} value={value || ''} onChange={(event) => onChange(event.target.value)} aria-label={label}>
-                    {options.map((item) => (
-                        <option key={`${label}-${item.value}`} value={item.value}>
-                            {item.label}
-                        </option>
-                    ))}
-                </select>
-                <svg viewBox="0 0 20 20" className="pointer-events-none absolute end-3 top-1/2 size-4 -translate-y-1/2 text-muted" fill="none" stroke="currentColor" strokeWidth="1.8" aria-hidden="true">
-                    <path d="M5 7.5 10 12.5 15 7.5" strokeLinecap="round" strokeLinejoin="round" />
-                </svg>
-            </span>
+            <select className={input} value={value || ''} onChange={(event) => onChange(event.target.value)} aria-label={label}>
+                {options.map((item) => (
+                    <option key={`${label}-${item.value}`} value={item.value}>
+                        {item.label}
+                    </option>
+                ))}
+            </select>
         </label>
     );
 }
 
-export default function Index({ receipts, filters, properties = [], tenants = [], counts = { unsigned: 0, signed: 0 } }) {
+function ReceiptTable({ items, emptyTitle, emptyBody }) {
+    if (items.length === 0) {
+        return <Empty title={emptyTitle} body={emptyBody} />;
+    }
+
+    return (
+        <ListTable
+            minWidth="960px"
+            columns={['السند', 'النوع', 'الدافع', 'العقار', 'التاريخ', 'المبلغ', 'التوقيع', '']}
+            rows={items.map((receipt) => {
+                const status = (
+                    <span className={`inline-flex rounded-full px-2.5 py-1 text-xs ${tone[receipt.sign_status] || tone.missing}`}>
+                        {receipt.sign_label}
+                    </span>
+                );
+                const open = (
+                    <Link href={`/receipts/${receipt.id}`} className={btn}>
+                        فتح
+                    </Link>
+                );
+
+                return {
+                    id: receipt.id,
+                    primary: `سند ${receipt.number}`,
+                    secondary: receipt.payer_name,
+                    details: [
+                        { label: 'النوع', value: receipt.kind_label },
+                        { label: 'العقار', value: `${receipt.property_name} — ${receipt.unit_label}` },
+                        { label: 'التاريخ', value: formatDate(receipt.issued_on) },
+                        { label: 'المبلغ', value: <Money value={receipt.amount} /> },
+                        { label: 'التوقيع', value: status },
+                    ],
+                    actions: open,
+                    cells: [
+                        <Link href={`/receipts/${receipt.id}`} className="font-semibold underline">{receipt.number}</Link>,
+                        receipt.kind_label,
+                        receipt.payer_name,
+                        <span className="block max-w-56">{receipt.property_name}<span className="mt-0.5 block text-xs text-muted">{receipt.unit_label}</span></span>,
+                        formatDate(receipt.issued_on),
+                        <span className="font-semibold"><Money value={receipt.amount} /></span>,
+                        status,
+                        open,
+                    ],
+                };
+            })}
+        />
+    );
+}
+
+export default function Index({ receipts, recent_month = [], recent_title = 'آخر السندات', filters, properties = [], tenants = [], counts = { unsigned: 0, signed: 0 } }) {
     const [values, update] = useListFilters('/receipts', {
         q: filters.q || '',
         property: filters.property || '',
@@ -87,53 +131,14 @@ export default function Index({ receipts, filters, properties = [], tenants = []
                     />
                 </label>
             </div>
-            {receipts.data.length === 0 ? (
-                <Empty
-                    title={values.sign === 'unsigned' ? 'لا سندات بلا توقيع' : 'لا سندات مطابقة'}
-                    body={values.sign === 'unsigned' ? 'كل السندات في هذا البحث موقّعة من المستأجر.' : 'السند يُنشأ عند تسجيل قبض أو تأمين.'}
-                />
-            ) : (
-                <ListTable
-                    wideAt={768}
-                    columns={['السند', 'النوع', 'الدافع', 'العقار', 'التاريخ', 'المبلغ', 'التوقيع', '']}
-                    rows={receipts.data.map((receipt) => {
-                        const status = (
-                            <span className={`inline-flex rounded-full px-2.5 py-1 text-xs ${tone[receipt.sign_status] || tone.missing}`}>
-                                {receipt.sign_label}
-                            </span>
-                        );
-                        const open = (
-                            <Link href={`/receipts/${receipt.id}`} className={btn}>
-                                فتح
-                            </Link>
-                        );
-
-                        return {
-                            id: receipt.id,
-                            primary: `سند ${receipt.number}`,
-                            secondary: receipt.payer_name,
-                            details: [
-                                { label: 'النوع', value: receipt.kind_label },
-                                { label: 'العقار', value: `${receipt.property_name} — ${receipt.unit_label}` },
-                                { label: 'التاريخ', value: formatDate(receipt.issued_on) },
-                                { label: 'المبلغ', value: <Money value={receipt.amount} /> },
-                                { label: 'التوقيع', value: status },
-                            ],
-                            actions: open,
-                            cells: [
-                                <Link href={`/receipts/${receipt.id}`} className="font-semibold underline">{receipt.number}</Link>,
-                                receipt.kind_label,
-                                receipt.payer_name,
-                                <span className="block max-w-56">{receipt.property_name}<span className="mt-0.5 block text-xs text-muted">{receipt.unit_label}</span></span>,
-                                formatDate(receipt.issued_on),
-                                <span className="font-semibold"><Money value={receipt.amount} /></span>,
-                                status,
-                                open,
-                            ],
-                        };
-                    })}
-                />
-            )}
+            <h2 className="mb-2 font-extrabold text-lg md:text-2xl">{recent_title}</h2>
+            <ReceiptTable items={recent_month} emptyTitle="لا سندات هذا الشهر" emptyBody="السندات الصادرة هذا الشهر تظهر هنا." />
+            <h2 className="mb-2 mt-6 font-extrabold text-lg md:text-2xl">كل السندات</h2>
+            <ReceiptTable
+                items={receipts.data}
+                emptyTitle={values.sign === 'unsigned' ? 'لا سندات بلا توقيع' : 'لا سندات مطابقة'}
+                emptyBody={values.sign === 'unsigned' ? 'كل السندات في هذا البحث موقّعة من المستأجر.' : 'السند يُنشأ عند تسجيل قبض أو تأمين.'}
+            />
             <Pager page={receipts} />
         </AppLayout>
     );

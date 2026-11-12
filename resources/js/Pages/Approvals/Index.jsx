@@ -125,7 +125,6 @@ export default function Index({ approvals, filters, properties = [], units = [],
                 <Empty title="لا تحصيلات" body="يظهر هنا كاش التحصيل. قيد الإنتظار لم يدخل الحساب بعد." />
             ) : (
                 <ListTable
-                    wideAt={768}
                     minWidth="980px"
                     columns={['المستأجر', 'العقار', 'الوحدة', 'التاريخ', 'المبلغ', 'الحالة', '']}
                     rows={approvals.data.map((row) => {

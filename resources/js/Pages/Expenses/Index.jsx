@@ -15,18 +15,13 @@ function MonthSelect({ label, value, months, onChange }) {
     return (
         <label className="block min-w-0">
             <span className="mb-1.5 block text-sm font-medium">{label}</span>
-            <span className="relative block">
-                <select className={`${input} appearance-none pe-9`} value={value || ''} onChange={(event) => onChange(event.target.value)}>
-                    {months.map((item) => (
-                        <option key={`${label}-${item.value}`} value={item.value}>
-                            {item.label}
-                        </option>
-                    ))}
-                </select>
-                <svg viewBox="0 0 20 20" className="pointer-events-none absolute end-3 top-1/2 size-4 -translate-y-1/2 text-muted" fill="none" stroke="currentColor" strokeWidth="1.8" aria-hidden="true">
-                    <path d="M5 7.5 10 12.5 15 7.5" strokeLinecap="round" strokeLinejoin="round" />
-                </svg>
-            </span>
+            <select className={input} value={value || ''} onChange={(event) => onChange(event.target.value)}>
+                {months.map((item) => (
+                    <option key={`${label}-${item.value}`} value={item.value}>
+                        {item.label}
+                    </option>
+                ))}
+            </select>
         </label>
     );
 }
@@ -43,8 +38,8 @@ export default function Index({ expenses, filters, properties, years = [], month
     return (
         <AppLayout title="المصروفات">
             <p className="help mb-2 lg:-mt-4">مصروفات المالك مربوطة بالعقار. فواتير ماء وكهرباء الوحدة ليست من هنا. إذا كان تاريخ الصرف اليوم أو خلال 30 يومًا يظهر تنبيه في اللوحة.</p>
-            <div className="mb-3 flex flex-col gap-3 lg:flex-row lg:items-end">
-                <div className="grid min-w-0 flex-1 items-end gap-3 sm:grid-cols-2 lg:grid-cols-4">
+            <div className="mb-3 flex flex-col gap-3 xl:flex-row xl:items-end">
+                <div className="grid min-w-0 flex-1 items-end gap-3 sm:grid-cols-2 xl:grid-cols-4">
                     <div className="block min-w-0">
                         <span className="mb-1.5 block text-sm font-medium">العقار</span>
                         <PropertySelect
@@ -57,23 +52,18 @@ export default function Index({ expenses, filters, properties, years = [], month
                     </div>
                     <label className="block min-w-0">
                         <span className="mb-1.5 block text-sm font-medium">السنة</span>
-                        <span className="relative block">
-                            <select className={`${input} appearance-none pe-9`} value={values.year || ''} onChange={(event) => update({ year: event.target.value })}>
-                                {years.map((item) => (
-                                    <option key={item} value={item}>
-                                        {item}
-                                    </option>
-                                ))}
-                            </select>
-                            <svg viewBox="0 0 20 20" className="pointer-events-none absolute end-3 top-1/2 size-4 -translate-y-1/2 text-muted" fill="none" stroke="currentColor" strokeWidth="1.8" aria-hidden="true">
-                                <path d="M5 7.5 10 12.5 15 7.5" strokeLinecap="round" strokeLinejoin="round" />
-                            </svg>
-                        </span>
+                        <select className={input} value={values.year || ''} onChange={(event) => update({ year: event.target.value })}>
+                            {years.map((item) => (
+                                <option key={item} value={item}>
+                                    {item}
+                                </option>
+                            ))}
+                        </select>
                     </label>
                     <MonthSelect label="من شهر" value={values.from} months={months} onChange={(from) => update({ from })} />
                     <MonthSelect label="إلى شهر" value={values.to} months={months} onChange={(to) => update({ to })} />
                 </div>
-                <Link href="/expenses/create" className={btn}>
+                <Link href="/expenses/create" className={`${btn} w-full shrink-0 xl:w-auto`}>
                     مصروف جديد
                 </Link>
             </div>

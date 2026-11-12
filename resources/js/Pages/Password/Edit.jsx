@@ -19,7 +19,7 @@ export default function Edit() {
         <AppLayout title="تغيير كلمة المرور">
             <form onSubmit={submit} className={panel}>
                 <p className="help">غيّر كلمة المرور المحلية قبل رفع النظام على الاستضافة.</p>
-                <div className="grid gap-4 lg:grid-cols-3">
+                <div className="grid gap-4 md:grid-cols-2 xl:grid-cols-3">
                 <Field label="كلمة المرور الحالية" required error={form.errors.current_password}>
                     <input type="password" className={input} value={form.data.current_password} onChange={(event) => form.setData('current_password', event.target.value)} />
                 </Field>

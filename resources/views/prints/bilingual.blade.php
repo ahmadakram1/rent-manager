@@ -36,11 +36,15 @@
         </td>
     </tr>
     @foreach ($fields as $row)
-        <tr class="data">
-            <td class="en lbl" width="28%" dir="ltr">{{ $row['en_label'] }}</td>
-            @include('receipts.value', ['value' => $row['value']])
-            <td class="ar lbl" width="28%" dir="rtl">{{ $row['ar_label'] }}</td>
-        </tr>
+        @if (! empty($row['rule']))
+            <tr class="split"><td colspan="3"></td></tr>
+        @else
+            <tr class="data">
+                <td class="en lbl" width="28%" dir="ltr">{{ $row['en_label'] }}</td>
+                @include('receipts.value', ['value' => $row['value']])
+                <td class="ar lbl" width="28%" dir="rtl">{{ $row['ar_label'] }}</td>
+            </tr>
+        @endif
     @endforeach
     @if (! empty($footer_en) || ! empty($footer_ar))
         <tr>

@@ -7,6 +7,7 @@ use App\Enums\LeaseStatus;
 use App\Enums\UnitKind;
 use App\Models\Lease;
 use App\Models\LeaseReminder;
+use App\Models\RentCharge;
 use App\Support\PhoneNumber;
 use App\Support\PropertyScope;
 use App\Support\ReminderWindow;
@@ -21,11 +22,24 @@ class ReminderService
     {
         $this->sync();
 
-        return LeaseReminder::query()
+        $reminders = LeaseReminder::query()
             ->whereHas('lease', fn ($lease) => PropertyScope::leases($lease))
             ->with(['lease.tenant', 'lease.unit.property'])
-            ->get()
-            ->map(fn (LeaseReminder $reminder) => $this->present($reminder));
+            ->get();
+
+        $rentOverdue = RentCharge::query()
+            ->whereIn('lease_id', $reminders->pluck('lease_id'))
+            ->where('waived', false)
+            ->whereColumn('paid_amount', '<', 'amount')
+            ->where('due_date', '<', today()->toDateString())
+            ->pluck('lease_id')
+            ->unique()
+            ->flip();
+
+        return $reminders->map(fn (LeaseReminder $reminder) => $this->present(
+            $reminder,
+            $rentOverdue->has($reminder->lease_id),
+        ));
     }
 
     public function sync(): void
@@ -64,7 +78,7 @@ class ReminderService
     /**
      * @return array<string, mixed>
      */
-    public function present(LeaseReminder $reminder): array
+    public function present(LeaseReminder $reminder, bool $rentOverdue = false): array
     {
         $reminder->loadMissing('lease.tenant', 'lease.unit.property');
         $lease = $reminder->lease;
@@ -84,7 +98,9 @@ class ReminderService
         $missing = $gaps !== [];
         $completed = $reminder->status === 'completed';
         $days = ReminderWindow::daysRemaining($end, $today);
-        $status = ReminderWindow::status($end, $today, $completed, $missing);
+        $status = $completed
+            ? 'completed'
+            : ($rentOverdue ? 'overdue' : ReminderWindow::status($end, $today, false, $missing));
         $priority = in_array($reminder->priority, ['high', 'normal', 'low'], true)
             ? $reminder->priority
             : ReminderWindow::priority($status, $days);
@@ -109,7 +125,8 @@ class ReminderService
             'reminder_on' => $reminder->reminder_on->toDateString(),
             'days_remaining' => $days,
             'status' => $status,
-            'status_label' => $status === 'missing' && $gaps !== [] ? implode('، ', $gaps) : $this->statusLabel($status),
+            'status_label' => $this->rowStatusLabel($status, $rentOverdue, $days, $gaps),
+            'rent_overdue' => $rentOverdue,
             'missing_reasons' => $gaps,
             'tenant_id' => $lease->tenant_id,
             'fix_href' => $this->fixHref($lease, $gaps),
@@ -141,6 +158,22 @@ class ReminderService
         }
 
         return null;
+    }
+
+    /**
+     * @param  array<int, string>  $gaps
+     */
+    private function rowStatusLabel(string $status, bool $rentOverdue, int $days, array $gaps): string
+    {
+        if ($rentOverdue) {
+            return $days < 0 ? 'متأخر قسط وعقد' : 'متأخر قسط';
+        }
+
+        if ($status === 'missing' && $gaps !== []) {
+            return implode('، ', $gaps);
+        }
+
+        return $this->statusLabel($status);
     }
 
     public function statusLabel(string $status): string

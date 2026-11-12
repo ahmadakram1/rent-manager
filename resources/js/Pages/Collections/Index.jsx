@@ -1,13 +1,12 @@
-import { Link, router, usePage } from '@inertiajs/react';
+import { Link, router } from '@inertiajs/react';
 import Empty from '../../Components/Empty';
-import FileShare from '../../Components/FileShare';
 import ListTable from '../../Components/ListTable';
 import Money from '../../Components/Money';
 import PropertySelect from '../../Components/PropertySelect';
 import AppLayout from '../../Layouts/AppLayout';
 import { formatDate } from '../../lib/format';
 import { useListFilters } from '../../lib/listFilter';
-import { btn, btnLight, btnOutline, input } from '../../lib/ui';
+import { btn, btnLight, input } from '../../lib/ui';
 import useConfirm from '../../lib/useConfirm';
 
 function ChargeTable({ items, empty, showDue = false }) {
@@ -90,7 +89,7 @@ function askDeposit(confirm, check, label) {
 function checkActions(check, confirm) {
     if (check.status === 'pending' && check.ready) {
         return (
-            <div className="inline-flex flex-nowrap items-center gap-2">
+            <div className="inline-flex flex-wrap items-center gap-2">
                 <button type="button" className={btn} onClick={() => askDeposit(confirm, check, 'إيداع في الحساب')}>
                     إيداع في الحساب
                 </button>
@@ -115,7 +114,7 @@ function checkActions(check, confirm) {
 
     if (check.status === 'returned') {
         return (
-            <div className="inline-flex flex-nowrap items-center gap-2">
+            <div className="inline-flex flex-wrap items-center gap-2">
                 <button type="button" className={btn} onClick={() => askDeposit(confirm, check, 'إعادة الإيداع')}>
                     إعادة الإيداع
                 </button>
@@ -133,36 +132,31 @@ function SelectField({ label, value, options, onChange }) {
     return (
         <label className="block min-w-0">
             <span className="mb-1.5 block text-sm font-medium">{label}</span>
-            <span className="relative block">
-                <select className={`${input} appearance-none pe-9`} value={value || ''} onChange={(event) => onChange(event.target.value)}>
-                    {options.map((item) => (
-                        <option key={`${label}-${item.value}`} value={item.value}>
-                            {item.label}
-                        </option>
-                    ))}
-                </select>
-                <svg viewBox="0 0 20 20" className="pointer-events-none absolute end-3 top-1/2 size-4 -translate-y-1/2 text-muted" fill="none" stroke="currentColor" strokeWidth="1.8" aria-hidden="true">
-                    <path d="M5 7.5 10 12.5 15 7.5" strokeLinecap="round" strokeLinejoin="round" />
-                </svg>
-            </span>
+            <select className={input} value={value || ''} onChange={(event) => onChange(event.target.value)}>
+                {options.map((item) => (
+                    <option key={`${label}-${item.value}`} value={item.value}>
+                        {item.label}
+                    </option>
+                ))}
+            </select>
         </label>
     );
 }
 
-export default function Index({ due_month, overdue, checks, receipts, filters = {}, properties = [], tenants = [], years = [], months = [], due_title = 'استحقاق هذا الشهر' }) {
-    const canReceipts = usePage().props.auth?.user?.permissions?.includes('receipts');
+export default function Index({ due_month, overdue, checks, filters = {}, properties = [], tenants = [], years = [], months = [], due_title = 'استحقاق هذا الشهر' }) {
     const confirm = useConfirm();
     const [values, update] = useListFilters('/collections', {
         property: filters.property || '',
         tenant: filters.tenant || '',
         year: filters.year || '',
-        month: filters.month || '',
+        from: filters.from || '',
+        to: filters.to || '',
     });
 
     return (
         <AppLayout title="التحصيل">
-            <div className="mb-3 flex flex-col gap-3 lg:flex-row lg:items-end">
-                <div className="grid min-w-0 flex-1 items-end gap-3 sm:grid-cols-2 lg:grid-cols-4">
+            <div className="mb-3 flex flex-col gap-3 xl:flex-row xl:items-end">
+                <div className="grid min-w-0 flex-1 items-end gap-3 sm:grid-cols-2 xl:grid-cols-5">
                     <div className="block min-w-0">
                         <span className="mb-1.5 block text-sm font-medium">العقار</span>
                         <PropertySelect
@@ -191,17 +185,18 @@ export default function Index({ due_month, overdue, checks, receipts, filters = 
                         options={years.map((item) => ({ value: item, label: item }))}
                         onChange={(year) => update({ year })}
                     />
-                    <SelectField label="الشهر" value={values.month} options={months} onChange={(month) => update({ month })} />
+                    <SelectField label="من شهر" value={values.from} options={months} onChange={(from) => update({ from })} />
+                    <SelectField label="إلى شهر" value={values.to} options={months} onChange={(to) => update({ to })} />
                 </div>
-                <Link href="/collections/create" className={btn}>
+                <Link href="/collections/create" className={`${btn} w-full shrink-0 xl:w-auto`}>
                     قبض جديد
                 </Link>
             </div>
-            <p className="help mb-5">الشهر يحدد قائمة الاستحقاق. المتأخرون هم الأقساط التي فات موعدها في باقي السنة.</p>
-            <h2 className="mb-3 font-extrabold text-lg md:text-2xl">{due_title}</h2>
+            <p className="help mb-5">الافتراضي من يناير حتى هذا الشهر. المتأخر يبقى ظاهرًا حتى لو نُسي شهر سابق، سواء كان داخل الفترة أو قبلها.</p>
+            <h2 className="mb-2 font-extrabold text-lg md:text-2xl">المتأخرون</h2>
+            <ChargeTable items={overdue} empty="لا متأخرات" showDue />
+            <h2 className="mb-3 mt-5 font-extrabold md:mb-3 md:mt-8 text-lg md:text-2xl">{due_title}</h2>
             <ChargeTable items={due_month} empty="لا مبالغ مستحقة في هذه الفترة" showDue />
-            <h2 className="mb-2 mt-5 font-extrabold md:mb-3 md:mt-8 text-lg md:text-2xl">المتأخرون</h2>
-            <ChargeTable items={overdue} empty="لا متأخرات" />
             <h2 id="checks" className="mb-2 mt-5 font-extrabold md:mb-3 md:mt-8 text-lg md:text-2xl">
                 الشيكات
             </h2>
@@ -238,57 +233,6 @@ export default function Index({ due_month, overdue, checks, receipts, filters = 
                                 </span>,
                                 <span className="font-semibold">{check.status === 'partial' ? 'مسدد جزئي' : check.status_label}</span>,
                                 actions,
-                            ],
-                        };
-                    })}
-                />
-            )}
-            <div className="mb-2 mt-5 flex flex-wrap items-center justify-between gap-2 md:mb-3 md:mt-8">
-                <h2 className="font-extrabold text-lg md:text-2xl">آخر السندات</h2>
-                {canReceipts ? (
-                    <Link href="/receipts" className="text-sm font-semibold text-pine underline">كل السندات</Link>
-                ) : null}
-            </div>
-            {receipts.length === 0 ? (
-                <Empty title="لا سندات بعد" />
-            ) : (
-                <ListTable
-                    minWidth="760px"
-                    columns={['السند', 'الدافع', 'الطريقة', 'التاريخ', 'المبلغ', '']}
-                    rows={receipts.map((receipt) => {
-                        const actions = (
-                            <>
-                                <Link href={`/receipts/${receipt.id}`} className={btnOutline}>
-                                    التفاصيل
-                                </Link>
-                                <a href={`/receipts/${receipt.id}/print`} target="_blank" rel="noopener" className={btnOutline}>
-                                    طباعة
-                                </a>
-                                <FileShare href={`/receipts/${receipt.id}/download`} name={`سند-قبض-${receipt.number}.pdf`} className={btnOutline}>
-                                    حفظ السند
-                                </FileShare>
-                            </>
-                        );
-
-                        return {
-                            id: receipt.id,
-                            primary: `سند ${receipt.number}`,
-                            secondary: receipt.payer_name,
-                            details: [
-                                { label: 'الطريقة', value: receipt.method_label },
-                                { label: 'التاريخ', value: formatDate(receipt.issued_on) },
-                                { label: 'المبلغ', value: <Money value={receipt.amount} /> },
-                            ],
-                            actions,
-                            cells: [
-                                <Link href={`/receipts/${receipt.id}`} className="font-semibold underline">
-                                    {receipt.number}
-                                </Link>,
-                                receipt.payer_name,
-                                receipt.method_label,
-                                formatDate(receipt.issued_on),
-                                <span className="font-semibold"><Money value={receipt.amount} /></span>,
-                                <div className="inline-flex flex-nowrap items-center gap-2">{actions}</div>,
                             ],
                         };
                     })}

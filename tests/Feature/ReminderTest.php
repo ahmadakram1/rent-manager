@@ -5,8 +5,10 @@ namespace Tests\Feature;
 use App\Enums\LeaseStatus;
 use App\Enums\PropertyKind;
 use App\Enums\UnitKind;
+use App\Enums\ChargeStatus;
 use App\Models\Lease;
 use App\Models\Property;
+use App\Models\RentCharge;
 use App\Models\ReminderContact;
 use App\Models\Tenant;
 use App\Models\Unit;
@@ -101,6 +103,30 @@ class ReminderTest extends TestCase
                 ->where('reminders.data.0.status', 'missing')
                 ->where('reminders.data.0.status_label', 'رقم العقد ناقص')
                 ->where('reminders.data.0.fix_href', '/leases/'.$lease->id.'/edit'));
+    }
+
+    public function test_an_unpaid_rent_charge_keeps_the_reminder_overdue(): void
+    {
+        $admin = User::factory()->create(['is_admin' => true]);
+        $lease = $this->lease('0501234567', '2026-01-01', '2026-12-31');
+        RentCharge::query()->create([
+            'lease_id' => $lease->id,
+            'year' => 2026,
+            'month' => 9,
+            'due_date' => '2026-09-01',
+            'amount' => '1000.00',
+            'paid_amount' => '0.00',
+            'status' => ChargeStatus::Due,
+        ]);
+
+        $this->actingAs($admin)
+            ->get('/reminders')
+            ->assertOk()
+            ->assertInertia(fn (Assert $page) => $page
+                ->where('cards.overdue', 1)
+                ->where('reminders.data.0.status', 'overdue')
+                ->where('reminders.data.0.status_label', 'متأخر قسط')
+                ->where('reminders.data.0.rent_overdue', true));
     }
 
     public function test_a_user_without_lease_access_cannot_open_reminders(): void

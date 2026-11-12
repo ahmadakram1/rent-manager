@@ -4,7 +4,10 @@
         \App\Support\PrintDocument::field('To', 'إلى', $to),
     ];
 
-    foreach ($rows as $row) {
+    foreach ($rows as $index => $row) {
+        if ($index > 0) {
+            $fields[] = \App\Support\PrintDocument::rule();
+        }
         $fields[] = \App\Support\PrintDocument::field('Property', 'العقار', $row['name']);
         $fields[] = \App\Support\PrintDocument::field('Income', 'الدخل', $row['income']);
         $fields[] = \App\Support\PrintDocument::field('Expenses', 'المصروفات', $row['expenses']);
@@ -20,6 +23,10 @@
 
     if ($rows === []) {
         $fields[] = \App\Support\PrintDocument::field('Activity', 'الحركة', 'لا حركة في هذه الفترة.');
+    }
+
+    if ($rows !== []) {
+        $fields[] = \App\Support\PrintDocument::rule();
     }
 
     $fields[] = \App\Support\PrintDocument::field('Total income', 'مجموع الدخل', $totals['income']);

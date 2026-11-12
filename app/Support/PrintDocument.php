@@ -30,6 +30,14 @@ class PrintDocument
         ];
     }
 
+    /**
+     * @return array{rule: true}
+     */
+    public static function rule(): array
+    {
+        return ['rule' => true];
+    }
+
     public static function date(mixed $date): string
     {
         if ($date === null || $date === '') {

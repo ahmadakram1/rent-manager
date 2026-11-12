@@ -142,7 +142,7 @@ export default function Show({ receipt, sign }) {
                 <p className="mt-1 font-extrabold text-2xl text-pine md:mt-2 md:text-4xl">
                     <Money value={receipt.amount} />
                 </p>
-                <dl className="mt-4 grid gap-3 text-sm sm:grid-cols-2 lg:grid-cols-3 md:text-base">
+                <dl className="mt-4 grid gap-3 text-sm sm:grid-cols-2 xl:grid-cols-3 md:text-base">
                     {rows.filter(([, value]) => value).map(([label, value]) => (
                         <div key={label} className="min-w-0 rounded-xl bg-sand/70 px-3 py-2.5">
                             <dt className="text-xs font-medium text-muted">{label}</dt>

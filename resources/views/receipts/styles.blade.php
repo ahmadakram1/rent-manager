@@ -64,6 +64,14 @@
         padding: 8px 12px;
         vertical-align: middle;
     }
+    tr.split td {
+        height: 12px;
+        padding: 0;
+        border: 0;
+        border-top: 3px solid #111111;
+        border-bottom: 1px solid #111111;
+        background: #ececec;
+    }
     tr.amount > td { padding: 12px; }
     td.lbl {
         width: 28%;

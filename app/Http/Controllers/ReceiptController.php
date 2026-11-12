@@ -11,7 +11,9 @@ use App\Models\Tenant;
 use App\Services\ActivityLogger;
 use App\Services\ReceiptPdfService;
 use App\Services\ReceiptSignLinkService;
+use App\Support\ArabicDate;
 use App\Support\PropertyScope;
+use Carbon\Carbon;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Storage;
@@ -61,7 +63,7 @@ class ReceiptController extends Controller
         $unsigned = (clone $receipts)->tap(fn ($query) => $this->whereUnsigned($query))->count();
         $signed = (clone $receipts)->tap(fn ($query) => $this->whereSigned($query))->count();
 
-        $page = $receipts
+        $filtered = $receipts
             ->when($sign === 'unsigned', fn ($query) => $this->whereUnsigned($query))
             ->when($sign === 'pending', function ($query) {
                 $this->whereUnsigned($query);
@@ -70,7 +72,23 @@ class ReceiptController extends Controller
                     ->whereNull('revoked_at')
                     ->where('expires_at', '>', now()));
             })
-            ->when($sign === 'signed', fn ($query) => $this->whereSigned($query))
+            ->when($sign === 'signed', fn ($query) => $this->whereSigned($query));
+
+        $today = Carbon::now('Asia/Dubai');
+        $monthStart = $today->copy()->startOfMonth()->toDateString();
+        $monthEnd = $today->copy()->endOfMonth()->toDateString();
+
+        $recentMonth = (clone $filtered)
+            ->whereDate('issued_on', '>=', $monthStart)
+            ->whereDate('issued_on', '<=', $monthEnd)
+            ->with(['signLinks' => fn ($query) => $query->latest('id')])
+            ->latest('issued_on')
+            ->latest('id')
+            ->get()
+            ->map(fn (Receipt $receipt) => $this->listRow($receipt))
+            ->values();
+
+        $page = $filtered
             ->with(['signLinks' => fn ($query) => $query->latest('id')])
             ->latest('issued_on')
             ->latest('id')
@@ -90,6 +108,8 @@ class ReceiptController extends Controller
                 'unsigned' => $unsigned,
                 'signed' => $signed,
             ],
+            'recent_title' => 'آخر السندات — '.ArabicDate::month((int) $today->month).' '.$today->year,
+            'recent_month' => $recentMonth,
             'receipts' => [
                 'data' => $page->getCollection()->map(fn (Receipt $receipt) => $this->listRow($receipt))->values(),
                 'prev' => $page->previousPageUrl(),

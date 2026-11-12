@@ -7,7 +7,7 @@ export default function Pager({ page }) {
     }
 
     return (
-        <div className="mt-4 flex items-center justify-between gap-3">
+        <div className="mt-4 flex flex-wrap items-center justify-between gap-3">
             {page.prev ? (
                 <Link href={page.prev} className={btnLight}>
                     السابق

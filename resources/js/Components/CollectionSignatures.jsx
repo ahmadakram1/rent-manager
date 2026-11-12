@@ -33,7 +33,7 @@ export default function CollectionSignatures({ form, optional = false }) {
                 <p className="mt-1 text-sm leading-6 text-muted">المستأجر إمّا يوقّع الآن على هذا الجهاز، أو يوقّع لاحقًا من رابط. الرابط لا يظهر في هذه الشاشة.</p>
             </div>
 
-            <div className="grid gap-3 lg:grid-cols-2">
+            <div className="grid gap-3 xl:grid-cols-2">
                 <ModeCard
                     selected={!link}
                     title="يوقّع المستأجر هنا"
@@ -78,12 +78,12 @@ export default function CollectionSignatures({ form, optional = false }) {
             ) : null}
 
             {link ? (
-                <div className="grid gap-4 lg:grid-cols-2">
+                <div className="grid gap-4 xl:grid-cols-2">
                     <SignaturePad label="توقيع المستلم" error={form.errors.receiver_signature} onChange={(value) => form.setData('receiver_signature', value)} />
                     <SignaturePad optional={optional} label="توقيع المحاسب" error={form.errors.accountant_signature} onChange={(value) => form.setData('accountant_signature', value)} />
                 </div>
             ) : (
-                <div className="grid gap-4 lg:grid-cols-3">
+                <div className="grid gap-4 xl:grid-cols-3">
                     <SignaturePad optional={optional} label="توقيع المستأجر" error={form.errors.payer_signature} onChange={(value) => form.setData('payer_signature', value)} />
                     <SignaturePad label="توقيع المستلم" error={form.errors.receiver_signature} onChange={(value) => form.setData('receiver_signature', value)} />
                     <SignaturePad optional={optional} label="توقيع المحاسب" error={form.errors.accountant_signature} onChange={(value) => form.setData('accountant_signature', value)} />

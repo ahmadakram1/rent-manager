@@ -23,10 +23,24 @@ export function visitFilter(url, params) {
 export function useListFilters(url, initial) {
     const [values, setValues] = useState(() => ({ ...initial }));
     const valuesRef = useRef(values);
+    const initialRef = useRef(initial);
     const timer = useRef(null);
     const last = useRef(JSON.stringify(payload(initial)));
+    const incoming = JSON.stringify(payload(initial));
+    initialRef.current = initial;
 
     useEffect(() => () => window.clearTimeout(timer.current), []);
+
+    useEffect(() => {
+        if (incoming === last.current) {
+            return;
+        }
+
+        last.current = incoming;
+        const next = { ...initialRef.current };
+        valuesRef.current = next;
+        setValues(next);
+    }, [incoming]);
 
     const update = (patch, debounce = false) => {
         const next = { ...valuesRef.current, ...patch };

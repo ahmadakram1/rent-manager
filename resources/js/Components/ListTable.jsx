@@ -34,14 +34,14 @@ function node(value) {
     return typeof value === 'function' ? value() : value;
 }
 
-export default function ListTable({ columns, rows, headClass = 'bg-pine text-paper', wideAt = 1024, pinLast = false }) {
+export default function ListTable({ columns, rows, headClass = 'bg-pine text-paper', wideAt = 1280, pinLast = false, minWidth }) {
     const wide = useWideScreen(wideAt);
     const [openId, setOpenId] = useState(null);
 
     if (wide) {
         return (
             <div className="overflow-x-auto rounded-2xl border border-sand-deep/80 bg-paper">
-                <table className="w-full border-collapse text-sm text-ink">
+                <table className="w-full border-collapse text-sm text-ink" style={minWidth ? { minWidth } : undefined}>
                     <thead className={headClass}>
                         <tr>
                             {columns.map((column, index) => {
@@ -69,7 +69,7 @@ export default function ListTable({ columns, rows, headClass = 'bg-pine text-pap
                                             key={`${row.id}-${index}`}
                                             className={
                                                 last
-                                                    ? `whitespace-nowrap px-3 py-3 align-middle ${pinLast ? `sticky end-0 z-10 border-s border-sand-deep/70 ${row.rowClass || 'bg-paper'}` : ''}`
+                                                    ? `px-3 py-3 align-middle ${pinLast ? `sticky end-0 z-10 whitespace-nowrap border-s border-sand-deep/70 ${row.rowClass || 'bg-paper'}` : ''}`
                                                     : 'break-words px-4 py-3 align-top'
                                             }
                                         >

@@ -258,7 +258,7 @@ export default function Index({ reminders, filters, cards, emirates, types }) {
 
             {reminders.data.length === 0 ? <Empty title="لا توجد تذكيرات مطابقة." /> : (
                 <ListTable
-                    wideAt={768}
+                    minWidth="920px"
                     columns={['المستأجر', 'الهاتف', 'العقد', 'ينتهي', 'المتبقي', 'الحالة', '']}
                     rows={reminders.data.map((row) => {
                         const status = row.status === 'missing'
@@ -293,7 +293,7 @@ export default function Index({ reminders, filters, cards, emirates, types }) {
                                 formatDate(row.end_date),
                                 `${row.days_remaining} يوم`,
                                 status,
-                                <span className="inline-flex flex-nowrap items-center gap-2">{actions}</span>,
+                                <span className="inline-flex flex-wrap items-center gap-2">{actions}</span>,
                             ],
                         };
                     })}

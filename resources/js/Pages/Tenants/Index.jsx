@@ -18,16 +18,14 @@ export default function Index({ tenants, filters, properties = [] }) {
 
     return (
         <AppLayout title="المستأجرون">
-            <div className="mb-3 flex flex-wrap items-center gap-2">
-                <div className="min-w-0 flex-1">
+            <div className="mb-3 flex flex-col gap-2">
+                <div className="grid gap-2 sm:grid-cols-2">
                     <input
                         value={values.q}
                         onChange={(event) => update({ q: event.target.value }, true)}
                         placeholder="ابحث بالاسم أو الهاتف أو البريد أو الهوية"
                         className={input}
                     />
-                </div>
-                <div className="w-full sm:w-72">
                     <PropertySelect
                         properties={properties}
                         value={values.property}
@@ -37,9 +35,11 @@ export default function Index({ tenants, filters, properties = [] }) {
                         searchPlaceholder="ابحث عن عقار"
                     />
                 </div>
-                <Link href="/tenants/create" className={btn}>
-                    مستأجر جديد
-                </Link>
+                <div>
+                    <Link href="/tenants/create" className={`${btn} w-full sm:w-auto`}>
+                        مستأجر جديد
+                    </Link>
+                </div>
             </div>
             {tenants.data.length === 0 ? (
                 <Empty title="لا مستأجرين" body="أضف مستأجرًا قبل إنشاء عقد." />

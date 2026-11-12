@@ -308,7 +308,7 @@ export default function Show({ lease, charges, deposits = [], contract_checks = 
                 </section>
             ) : null}
             <h2 className="mb-2 mt-5 font-extrabold md:mb-3 md:mt-8 text-lg md:text-2xl">الأقساط</h2>
-            <div className="grid gap-2 lg:grid-cols-2">
+            <div className="grid gap-2 xl:grid-cols-2">
                 {charges.map((charge) => (
                     <article key={charge.id} className="flex flex-col gap-2 rounded-2xl bg-paper px-4 py-3 sm:flex-row sm:items-center sm:justify-between">
                         <div>

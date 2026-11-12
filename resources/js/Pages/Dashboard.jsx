@@ -67,7 +67,7 @@ export default function Dashboard({ pending_checks, pending_check_rows = [], pen
                     href={reversed_collections.href}
                     className="approval-alert mb-5 flex items-center justify-between gap-3 rounded-2xl border border-[#b24a38]/45 bg-[#fff6f4] px-4 py-3"
                 >
-                    <span className="min-w-0">
+                    <span className="min-w-0 flex-1">
                         <span className="flex items-center gap-2 font-semibold text-[#8e1b12]">
                             <span className="approval-alert-dot" aria-hidden="true" />
                             تراجع عن الاعتماد
@@ -89,7 +89,7 @@ export default function Dashboard({ pending_checks, pending_check_rows = [], pen
                 {sections.length === 0 ? (
                     <Empty title="لا تنبيهات اليوم" body="لا متأخرين، ولا استحقاق، ولا مواعيد مصروفات، ولا عقود تقترب من الانتهاء." />
                 ) : (
-                    <div className="grid gap-4 lg:grid-cols-2">
+                    <div className="grid gap-4 xl:grid-cols-2">
                         {sections.map((section) => (
                             <div key={section.key} className="rounded-2xl border border-sand-deep/80 bg-paper p-3">
                                 <div className="mb-2 flex items-center justify-between px-1">

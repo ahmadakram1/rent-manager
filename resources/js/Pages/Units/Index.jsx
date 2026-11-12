@@ -20,14 +20,14 @@ export default function Index({ units, filters, properties }) {
 
     return (
         <AppLayout title="الوحدات">
-            <div className="mb-3 grid grid-cols-2 gap-2 sm:grid-cols-[1fr_12rem_auto]">
-                <input
-                    value={values.q}
-                    onChange={(event) => update({ q: event.target.value }, true)}
-                    placeholder="ابحث بالوحدة أو العقار"
-                    className={`${input} col-span-2 sm:col-span-1`}
-                />
-                <div className="col-span-2 sm:col-span-1">
+            <div className="mb-3 flex flex-col gap-2">
+                <div className="grid gap-2 sm:grid-cols-2">
+                    <input
+                        value={values.q}
+                        onChange={(event) => update({ q: event.target.value }, true)}
+                        placeholder="ابحث بالوحدة أو العقار"
+                        className={input}
+                    />
                     <PropertySelect
                         properties={properties}
                         value={values.property}
@@ -36,9 +36,11 @@ export default function Index({ units, filters, properties }) {
                         placeholder="كل العقارات"
                     />
                 </div>
-                <Link href="/units/create" className={btn}>
-                    وحدة جديدة
-                </Link>
+                <div>
+                    <Link href="/units/create" className={`${btn} w-full sm:w-auto`}>
+                        وحدة جديدة
+                    </Link>
+                </div>
             </div>
             {units.data.length === 0 ? (
                 <Empty title="لا وحدات" body="أضف وحدة داخل عمارة أو بناية محلات." />

@@ -188,7 +188,7 @@ export default function Report({ from, to, rows = [], totals = null, range_error
                         </label>
                     </div>
                     <p className="help mb-3">الأشهر داخل السنة المختارة. البطاقة الأولى لهذه الفترة، والثانية للسنة كاملة.</p>
-                    <div className="grid gap-4 lg:grid-cols-2">
+                    <div className="grid gap-4 xl:grid-cols-2">
                         {[
                             { title: summary.period_title, label: summary.period_label, income: summary.month_income, expenses: summary.month_expenses, services: summary.month_services, net: summary.month_net },
                             { title: 'صافي الربح السنوي', label: summary.year_label, income: summary.year_income, expenses: summary.year_expenses, services: summary.year_services, net: summary.year_net },
@@ -212,7 +212,7 @@ export default function Report({ from, to, rows = [], totals = null, range_error
             ) : null}
             <h2 className="mb-3 text-lg font-semibold">تفصيل الفترة</h2>
             <p className="help mb-4">الدخل − المصروفات − عقود الخدمة المسددة = الصافي. التواريخ شاملة.</p>
-            <div className="mb-5 grid min-w-0 items-end gap-3 sm:grid-cols-[minmax(0,1fr)_minmax(0,1fr)_auto]">
+            <div className="mb-5 grid min-w-0 items-end gap-3 md:grid-cols-2 xl:grid-cols-[minmax(0,1fr)_minmax(0,1fr)_auto]">
                 <div className="min-w-0">
                     <Field label="من">
                         <input

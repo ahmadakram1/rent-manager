@@ -17,16 +17,14 @@ export default function Index({ leases, filters, properties = [] }) {
 
     return (
         <AppLayout title="العقود">
-            <div className="mb-3 flex flex-wrap items-center gap-2">
-                <div className="min-w-0 flex-1">
+            <div className="mb-3 flex flex-col gap-2">
+                <div className="grid gap-2 sm:grid-cols-2">
                     <input
                         value={values.q}
                         onChange={(event) => update({ q: event.target.value }, true)}
                         placeholder="ابحث بالمستأجر أو الوحدة"
                         className={input}
                     />
-                </div>
-                <div className="w-full sm:w-72">
                     <PropertySelect
                         properties={properties}
                         value={values.property}
@@ -36,18 +34,21 @@ export default function Index({ leases, filters, properties = [] }) {
                         searchPlaceholder="ابحث عن عقار"
                     />
                 </div>
-                <Link href="/leases/import" className={btn}>
-                    رفع عقد PDF
-                </Link>
-                <Link href="/leases/create" className={btnOutline}>
-                    عقد جديد
-                </Link>
+                <div className="flex flex-wrap gap-2">
+                    <Link href="/leases/import" className={btn}>
+                        رفع عقد PDF
+                    </Link>
+                    <Link href="/leases/create" className={btnOutline}>
+                        عقد جديد
+                    </Link>
+                </div>
             </div>
             {leases.data.length === 0 ? (
                 <Empty title="لا عقود" body="العقد سنوي، والتحصيل حسب عدد الدفعات في يوم الاستحقاق." />
             ) : (
                 <ListTable
                     pinLast
+                    minWidth="1100px"
                     columns={['المستأجر', 'العقار', 'الوحدة', 'من', 'إلى', 'الاستحقاق', 'القسط', 'الحالة', '']}
                     rows={leases.data.map((lease) => {
                         const expired = !lease.active;

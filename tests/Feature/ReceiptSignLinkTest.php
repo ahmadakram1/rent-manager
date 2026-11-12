@@ -60,6 +60,24 @@ class ReceiptSignLinkTest extends TestCase
         $this->actingAs($clerk)->get('/collections')->assertForbidden();
     }
 
+    public function test_the_receipts_screen_lists_this_month_receipts_above_all_receipts(): void
+    {
+        Carbon::setTestNow('2026-10-28 12:00:00');
+        $admin = User::factory()->create(['is_admin' => true]);
+        $this->receipt();
+
+        $this->actingAs($admin)
+            ->get('/receipts')
+            ->assertOk()
+            ->assertInertia(fn (Assert $page) => $page
+                ->where('recent_title', 'آخر السندات — أكتوبر 2026')
+                ->has('recent_month', 1)
+                ->where('recent_month.0.number', '00001')
+                ->has('receipts.data', 1));
+
+        Carbon::setTestNow();
+    }
+
     public function test_the_receipts_screen_lists_a_receipt_for_someone_who_collects(): void
     {
         $admin = User::factory()->create(['is_admin' => true]);
@@ -69,6 +87,7 @@ class ReceiptSignLinkTest extends TestCase
             ->get('/receipts')
             ->assertOk()
             ->assertInertia(fn (Assert $page) => $page
+                ->has('recent_month')
                 ->where('receipts.data.0.number', '00001')
                 ->where('receipts.data.0.sign_label', 'غير موقّع')
                 ->where('receipts.data.0.payer_name', $receipt->payer_name));
