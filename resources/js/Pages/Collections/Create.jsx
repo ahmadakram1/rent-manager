@@ -1,5 +1,5 @@
 import { useForm } from '@inertiajs/react';
-import { useMemo } from 'react';
+import { useMemo, useState } from 'react';
 import AmountInput from '../../Components/AmountInput';
 import BankSelect from '../../Components/BankSelect';
 import Field from '../../Components/Field';
@@ -9,10 +9,22 @@ import Money from '../../Components/Money';
 import CollectionSignatures from '../../Components/CollectionSignatures';
 import AppLayout from '../../Layouts/AppLayout';
 import { formatDate } from '../../lib/format';
-import { formatAmountInput, plainAmount } from '../../lib/moneyInput';
+import { amountCents, formatAmountInput, plainAmount } from '../../lib/moneyInput';
 import { btn, btnDanger, btnLight, input, panel } from '../../lib/ui';
 
 const emptyCheck = { number: '', bank: '', amount: '', due_on: '' };
+
+function addAmounts(current, extra, cap) {
+    let cents = amountCents(current) + amountCents(extra);
+    const max = amountCents(cap);
+    if (max > 0n && cents > max) {
+        cents = max;
+    }
+    const whole = cents / 100n;
+    const fraction = (cents % 100n).toString().padStart(2, '0');
+
+    return formatAmountInput(`${whole}.${fraction}`);
+}
 
 export default function Create({ leases, selected, suggested, return_to, methods, banks = [], today, signatures_optional, closing = false, finish = false, next_month = null }) {
     const initial = leases.find((lease) => lease.id === selected);
@@ -39,6 +51,21 @@ export default function Create({ leases, selected, suggested, return_to, methods
         () => leases.find((lease) => String(lease.id) === String(form.data.lease_id)),
         [leases, form.data.lease_id],
     );
+    const [addedNext, setAddedNext] = useState(false);
+    const cap = current?.outstanding || suggested || '';
+    const canAddNext = !addedNext
+        && Boolean(next_month)
+        && amountCents(next_month) > 0n
+        && amountCents(form.data.amount) + amountCents(next_month) <= amountCents(cap || next_month);
+    const addNext = () => {
+        const amount = addAmounts(form.data.amount, next_month, cap);
+        setAddedNext(true);
+        form.setData({
+            ...form.data,
+            amount,
+            checks: form.data.checks.map((check, index) => (index === 0 ? { ...check, amount } : check)),
+        });
+    };
 
     const updateCheck = (index, key, value) => {
         const checks = form.data.checks.map((check, item) => (item === index ? { ...check, [key]: value } : check));
@@ -72,11 +99,11 @@ export default function Create({ leases, selected, suggested, return_to, methods
                     <p className="help">هذا العقد منتهي. حصّل المبلغ المتبقي كاملًا، وبعدها يفتح تأكيد الإنهاء. العقد ما ينتهي قبل ما تخلص الدفعات الباقية.</p>
                 ) : closing ? (
                     <p className="help">
-                        المتأخر يُحصَّل كما هو ويثبت في الحساب، ولا يُرحَّل إلى الشهر القادم. إذا أبلغك المستأجر بالإخلاء لا تزد الشهر التالي. إذا لم يُبلغك يمكنك زيادة المبلغ بقسط الشهر القادم.
+                        المتأخر يُحصَّل كما هو ويثبت في الحساب، ولا يُرحَّل إلى الشهر القادم. إذا أبلغك المستأجر بالإخلاء لا تزد الشهر التالي. إذا لم يُبلغك اضغط «أضف قسط الشهر القادم».
                         {next_month ? <> القسط القادم <Money value={next_month} />.</> : null} بعد اكتمال المتأخر يفتح تأكيد الإغلاق.
                     </p>
                 ) : (
-                    <p className="help">إذا دفع المستأجر نصف المبلغ، مثل 30,000 من 60,000، يبقى النصف الآخر مطلوبًا ويُخصم من أقدم دفعة ثم التي تليها. ونفس الشيء داخل الشهر: يبقى المتبقي من تلك الدفعة مطلوبًا. الشيكات تُسجَّل في سند واحد ومجموعها يساوي المبلغ.</p>
+                    <p className="help">إذا دفع المستأجر نصف المبلغ، مثل 30,000 من 60,000، يبقى النصف الآخر مطلوبًا ويُخصم من أقدم دفعة ثم التي تليها. ونفس الشيء داخل الشهر: يبقى المتبقي من تلك الدفعة مطلوبًا. الشيكات تُسجَّل في سند واحد ومجموعها يساوي المبلغ. إذا دفع أكثر من قسط استخدم «أضف القسط التالي»، والمبلغ لا يتجاوز المتبقي على العقد.</p>
                 )}
                 <div className="grid gap-3 sm:grid-cols-2">
                     <Field label="العقد" required error={form.errors.lease_id}>
@@ -88,6 +115,7 @@ export default function Create({ leases, selected, suggested, return_to, methods
                             optionLabel={(lease) => lease.label}
                             onChange={(id) => {
                                 const lease = leases.find((item) => String(item.id) === String(id));
+                                setAddedNext(false);
                                 form.setData({
                                     ...form.data,
                                     lease_id: id,
@@ -98,7 +126,14 @@ export default function Create({ leases, selected, suggested, return_to, methods
                         />
                     </Field>
                     <Field label="المبلغ بالدرهم" required error={form.errors.amount}>
-                        <AmountInput value={form.data.amount} onChange={(value) => form.setData('amount', value)} />
+                        <AmountInput value={form.data.amount} maximum={cap || undefined} onChange={(value) => form.setData('amount', value)} />
+                        {canAddNext ? (
+                            <button type="button" className={`${btnLight} mt-2`} onClick={addNext}>
+                                {closing ? 'أضف قسط الشهر القادم' : 'أضف القسط التالي'}
+                                {' '}
+                                (<Money value={next_month} />)
+                            </button>
+                        ) : null}
                     </Field>
                 </div>
                 {current ? (

@@ -11,6 +11,7 @@ import useConfirm from '../../lib/useConfirm';
 export default function Index({ units, filters, properties }) {
     const confirm = useConfirm();
     const auth = usePage().props.auth.user;
+    const canEdit = auth?.can_edit;
     const canDelete = auth?.can_delete_unit;
     const canStatements = (auth?.permissions ?? []).includes('statements');
     const [values, update] = useListFilters('/units', {
@@ -36,11 +37,13 @@ export default function Index({ units, filters, properties }) {
                         placeholder="كل العقارات"
                     />
                 </div>
+                {canEdit ? (
                 <div>
                     <Link href="/units/create" className={`${btn} w-full sm:w-auto`}>
                         وحدة جديدة
                     </Link>
                 </div>
+                ) : null}
             </div>
             {units.data.length === 0 ? (
                 <Empty title="لا وحدات" body="أضف وحدة داخل عمارة أو بناية محلات." />
@@ -53,9 +56,11 @@ export default function Index({ units, filters, properties }) {
                         const tenant = unit.tenant || '—';
                         const actions = (
                             <>
-                                <Link href={`/units/${unit.id}/edit`} className={btn}>
-                                    تعديل
-                                </Link>
+                                {canEdit ? (
+                                    <Link href={`/units/${unit.id}/edit`} className={btn}>
+                                        تعديل
+                                    </Link>
+                                ) : null}
                                 {canStatements ? (
                                     <Link href={`/units/${unit.id}/statement`} className={btnOutline}>
                                         كشف الحساب

@@ -1,4 +1,4 @@
-import { Link, router } from '@inertiajs/react';
+import { Link, router, usePage } from '@inertiajs/react';
 import { useState } from 'react';
 import Empty from '../../Components/Empty';
 import ListTable from '../../Components/ListTable';
@@ -77,6 +77,7 @@ function activeFilterCount(values) {
 }
 
 export default function Index({ reminders, filters, cards, emirates, types }) {
+    const canEdit = usePage().props.auth.user?.can_edit;
     const [values, setValues] = useState({ ...emptyFilters, ...filters });
     const [open, setOpen] = useState(null);
     const [channel, setChannel] = useState(null);
@@ -267,11 +268,11 @@ export default function Index({ reminders, filters, cards, emirates, types }) {
                         const actions = (
                             <>
                                 <button type="button" className={btn} onClick={() => openRemind(row)}>تذكير</button>
-                                {row.fix_href ? (
+                                {canEdit && row.fix_href ? (
                                     <Link href={row.fix_href} className={btnOutline}>تعديل</Link>
-                                ) : (
+                                ) : canEdit ? (
                                     <button type="button" className={btnOutline} onClick={() => setEditing({ id: row.id, reminder_on: row.reminder_on, priority: row.priority, notes: row.notes })}>تعديل</button>
-                                )}
+                                ) : null}
                             </>
                         );
 

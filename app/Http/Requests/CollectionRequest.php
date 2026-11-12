@@ -55,7 +55,7 @@ class CollectionRequest extends FormRequest
 
         return [
             'lease_id' => ['required', 'integer', 'exists:leases,id'],
-            'amount' => ['required', 'numeric', 'min:0', 'decimal:0,2'],
+            'amount' => ['required', 'numeric', 'min:0.01', 'decimal:0,2'],
             'method' => ['required', Rule::enum(PaymentMethod::class)],
             'paid_on' => ['required', 'date', 'before_or_equal:today'],
             'notes' => ['nullable', 'string', 'max:1000'],

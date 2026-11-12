@@ -1,4 +1,4 @@
-import { useForm } from '@inertiajs/react';
+import { useForm, usePage } from '@inertiajs/react';
 import { useState } from 'react';
 import FileShare from '../../Components/FileShare';
 import Money from '../../Components/Money';
@@ -119,6 +119,7 @@ function SignLink({ receipt, sign }) {
 }
 
 export default function Show({ receipt, sign }) {
+    const canEdit = usePage().props.auth.user?.can_edit;
     const refund = receipt.kind === 'refund';
     const signatureLabel = refund
         ? { payer: 'توقيع المستأجر', receiver: 'توقيع المسلّم', accountant: 'توقيع المحاسب' }
@@ -170,11 +171,13 @@ export default function Show({ receipt, sign }) {
                             <p className="mt-1 text-sm leading-6 text-muted">ارسم التوقيع في المربع، ثم احفظه على السند.</p>
                             {receipt.signatures.includes('payer') ? (
                                 <img src={`/receipts/${receipt.id}/signature/payer`} alt={signatureLabel.payer} className="mt-4 h-52 w-full rounded-2xl border border-sand-deep bg-white object-contain sm:h-64" />
-                            ) : (
+                            ) : canEdit ? (
                                 <PayerSign receiptId={receipt.id} />
+                            ) : (
+                                <p className="mt-4 text-sm text-muted">لا صلاحية لتسجيل التوقيع.</p>
                             )}
                         </article>
-                        {sign ? (
+                        {canEdit && sign ? (
                             <article className="rounded-2xl border border-sand-deep bg-sand/40 p-4">
                                 <p className="text-base font-extrabold">2. رابط التوقيع — هنا يننسخ أو يُرسل واتساب</p>
                                 <SignLink receipt={receipt} sign={sign} />

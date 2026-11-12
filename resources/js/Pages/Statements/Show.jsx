@@ -1,4 +1,4 @@
-import { Link, router } from '@inertiajs/react';
+import { Link, router, usePage } from '@inertiajs/react';
 import { useState } from 'react';
 import EarlyDueMarker from '../../Components/EarlyDueMarker';
 import Empty from '../../Components/Empty';
@@ -19,7 +19,7 @@ function deferCharge(confirm, charge) {
     });
 }
 
-function Charges({ charges, leaseId, returnTo, unitId }) {
+function Charges({ charges, leaseId, returnTo, unitId, canEdit = false }) {
     const [open, setOpen] = useState(null);
     const confirm = useConfirm();
 
@@ -66,12 +66,12 @@ function Charges({ charges, leaseId, returnTo, unitId }) {
                                         <Money value={charge.remaining} className="font-bold" />
                                     </p>
                                     <div className="flex flex-wrap gap-2">
-                                        {charge.can_defer ? (
+                                        {canEdit && charge.can_defer ? (
                                             <button type="button" className={btnOutline} onClick={() => deferCharge(confirm, charge)}>
                                                 تأجيل
                                             </button>
                                         ) : null}
-                                        {Number(charge.remaining) > 0 ? (
+                                        {canEdit && Number(charge.remaining) > 0 ? (
                                             <Link href={`/collections/create?lease=${leaseId}&charge=${charge.id}&return=${encodeURIComponent(returnTo)}`} className={btn}>
                                                 تحصيل
                                             </Link>
@@ -111,12 +111,12 @@ function Charges({ charges, leaseId, returnTo, unitId }) {
                                 </td>
                                 <td className="px-3 py-3">
                                     <div className="flex flex-wrap gap-2">
-                                        {charge.can_defer ? (
+                                        {canEdit && charge.can_defer ? (
                                             <button type="button" className={btnOutline} onClick={() => deferCharge(confirm, charge)}>
                                                 تأجيل
                                             </button>
                                         ) : null}
-                                        {Number(charge.remaining) > 0 ? (
+                                        {canEdit && Number(charge.remaining) > 0 ? (
                                             <Link href={`/collections/create?lease=${leaseId}&charge=${charge.id}&return=${encodeURIComponent(returnTo)}`} className={btn}>
                                                 تحصيل
                                             </Link>
@@ -135,6 +135,7 @@ function Charges({ charges, leaseId, returnTo, unitId }) {
 }
 
 export default function Show({ unit, leases, summary, charges }) {
+    const canEdit = usePage().props.auth.user?.can_edit;
     const returnTo = `/units/${unit.id}/statement${summary?.id ? `?lease=${summary.id}` : ''}`;
 
     return (
@@ -188,7 +189,7 @@ export default function Show({ unit, leases, summary, charges }) {
                         </article>
                     </div>
                     <div className="mt-4 flex flex-wrap gap-2">
-                        {Number(summary.remaining) > 0 ? (
+                        {canEdit && Number(summary.remaining) > 0 ? (
                             <Link href={`/collections/create?lease=${summary.id}&return=${encodeURIComponent(returnTo)}`} className={btn}>
                                 تحصيل
                             </Link>
@@ -196,7 +197,7 @@ export default function Show({ unit, leases, summary, charges }) {
                         <a className={btnOutline} href={`/units/${unit.id}/statement/print?lease=${summary.id}`} target="_blank" rel="noreferrer">طباعة الكشف</a>
                     </div>
                     <p className="help mt-3">إذا دُفع جزء من المبلغ يبقى الباقي مطلوبًا ويُخصم من أقدم دفعة ثم التي تليها. ونفس الشيء داخل الدفعة الواحدة.</p>
-                    <Charges charges={charges} leaseId={summary.id} returnTo={returnTo} unitId={unit.id} />
+                    <Charges charges={charges} leaseId={summary.id} returnTo={returnTo} unitId={unit.id} canEdit={canEdit} />
                 </>
             )}
         </AppLayout>

@@ -47,6 +47,33 @@ class Access
     }
 
     /**
+     * @return array<string, string>
+     */
+    public static function actions(): array
+    {
+        return [
+            'edit' => 'التعديل',
+            'delete' => 'الحذف',
+        ];
+    }
+
+    /**
+     * @return array<string, string>
+     */
+    public static function labels(): array
+    {
+        return self::all() + self::actions();
+    }
+
+    /**
+     * @return list<string>
+     */
+    public static function keys(): array
+    {
+        return array_keys(self::labels());
+    }
+
+    /**
      * @return array<int, array{key: string, label: string}>
      */
     public static function options(): array
@@ -54,6 +81,20 @@ class Access
         $options = [];
 
         foreach (self::all() as $key => $label) {
+            $options[] = ['key' => $key, 'label' => $label];
+        }
+
+        return $options;
+    }
+
+    /**
+     * @return array<int, array{key: string, label: string}>
+     */
+    public static function actionOptions(): array
+    {
+        $options = [];
+
+        foreach (self::actions() as $key => $label) {
             $options[] = ['key' => $key, 'label' => $label];
         }
 

@@ -4,11 +4,14 @@ namespace App\Http\Controllers\Auth;
 
 use App\Http\Controllers\Controller;
 use App\Http\Requests\LoginRequest;
+use App\Models\User;
 use App\Services\ActivityLogger;
+use App\Services\TwoFactorService;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Cookie;
+use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\RateLimiter;
 use Illuminate\Validation\ValidationException;
 use Inertia\Inertia;
@@ -16,8 +19,12 @@ use Inertia\Response;
 
 class LoginController extends Controller
 {
-    public function create(Request $request): Response
+    public function create(Request $request): Response|RedirectResponse
     {
+        if (is_numeric($request->session()->get('login.two_factor_id'))) {
+            return redirect()->route('two-factor.login');
+        }
+
         $saved = $request->cookie('remembered_username');
         $saved = is_string($saved) ? trim($saved) : '';
         if ($saved === '' || mb_strlen($saved) > 50) {
@@ -42,7 +49,11 @@ class LoginController extends Controller
             ]);
         }
 
-        if (! Auth::attempt($request->only('username', 'password'), false)) {
+        $username = $request->string('username')->toString();
+        $user = User::query()
+            ->whereRaw('lower(username) = ?', [mb_strtolower($username)])
+            ->first();
+        if (! $user || ! Hash::check($request->string('password')->toString(), $user->password)) {
             RateLimiter::hit($usernameKey, 900);
             RateLimiter::hit($ipKey, 900);
 
@@ -53,17 +64,26 @@ class LoginController extends Controller
 
         RateLimiter::clear($usernameKey);
         RateLimiter::clear($ipKey);
+
+        if (app(TwoFactorService::class)->enabled($user)) {
+            $request->session()->put('login.two_factor_id', $user->id);
+            $request->session()->put('login.remember', $request->boolean('remember'));
+            $request->session()->put('login.username', $username);
+
+            return redirect()->route('two-factor.login');
+        }
+
+        Auth::login($user, false);
         $request->session()->regenerate();
         $this->rememberUsername($request);
 
-        $user = $request->user();
         ActivityLogger::record(
             'login',
             'login',
             'دخل '.$user->name.' ('.$user->username.') إلى النظام',
         );
 
-        return redirect()->intended(route('dashboard'));
+        return redirect()->intended($user->homePath());
     }
 
     public function destroy(Request $request): RedirectResponse

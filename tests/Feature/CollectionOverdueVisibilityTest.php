@@ -84,6 +84,28 @@ class CollectionOverdueVisibilityTest extends TestCase
                 ->where('due_month.0.due_date', '2026-11-28'));
     }
 
+    public function test_overdue_from_a_previous_year_stays_visible(): void
+    {
+        $admin = User::factory()->create(['is_admin' => true]);
+        $lease = $this->lease('سنة سابقة', '201');
+        RentCharge::query()->create([
+            'lease_id' => $lease->id,
+            'year' => 2025,
+            'month' => 12,
+            'due_date' => '2025-12-01',
+            'amount' => '2500.00',
+            'paid_amount' => '0.00',
+            'status' => ChargeStatus::Due,
+        ]);
+
+        $this->actingAs($admin)
+            ->get('/collections')
+            ->assertOk()
+            ->assertInertia(fn (Assert $page) => $page
+                ->has('overdue', 1)
+                ->where('overdue.0.due_date', '2025-12-01'));
+    }
+
     private function lease(string $name, string $label): Lease
     {
         $property = Property::query()->create([

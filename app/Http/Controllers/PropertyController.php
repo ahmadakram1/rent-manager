@@ -208,7 +208,7 @@ class PropertyController extends Controller
 
     public function destroy(Property $property): RedirectResponse
     {
-        abort_unless(request()->user()?->allows('properties'), 403);
+        abort_unless(request()->user()?->allows('properties') && request()->user()?->canDelete(), 403);
         PropertyScope::authorizeProperty($property->id);
 
         $hasLeases = $property->units()->whereHas('leases')->exists();

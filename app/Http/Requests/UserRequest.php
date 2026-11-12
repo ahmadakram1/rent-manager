@@ -28,7 +28,7 @@ class UserRequest extends FormRequest
             'password' => [$userId ? 'nullable' : 'required', 'string', 'min:8', 'max:255', 'confirmed'],
             'is_admin' => ['required', 'boolean'],
             'permissions' => ['array'],
-            'permissions.*' => ['string', Rule::in(array_keys(Access::all()))],
+            'permissions.*' => ['string', Rule::in(Access::keys())],
             'property_ids' => ['array'],
             'property_ids.*' => ['integer', 'distinct', 'exists:properties,id'],
         ];
@@ -54,7 +54,11 @@ class UserRequest extends FormRequest
             }
 
             $permissions = $this->input('permissions', []);
-            if (! is_array($permissions) || count($permissions) < 1) {
+            $sections = is_array($permissions)
+                ? array_intersect($permissions, array_keys(Access::all()))
+                : [];
+
+            if ($sections === []) {
                 $validator->errors()->add('permissions', 'اختر قسمًا واحدًا على الأقل، أو اجعل المستخدم مديرًا.');
             }
         });

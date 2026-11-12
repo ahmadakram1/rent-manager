@@ -11,6 +11,7 @@ trait ArabicAttributes
             'username' => 'اسم المستخدم',
             'password' => 'كلمة المرور',
             'current_password' => 'كلمة المرور الحالية',
+            'code' => 'رمز التطبيق',
             'password_confirmation' => 'تأكيد كلمة المرور',
             'kind' => 'النوع',
             'address' => 'العنوان',

@@ -1,4 +1,4 @@
-import { Link, router } from '@inertiajs/react';
+import { Link, router, usePage } from '@inertiajs/react';
 import Empty from '../../Components/Empty';
 import FileShare from '../../Components/FileShare';
 import ListTable from '../../Components/ListTable';
@@ -11,13 +11,17 @@ import useConfirm from '../../lib/useConfirm';
 
 export default function Index({ contracts }) {
     const confirm = useConfirm();
+    const canEdit = usePage().props.auth.user?.can_edit;
+    const canDelete = usePage().props.auth.user?.can_delete;
 
     return (
         <AppLayout title="عقود الخدمات">
             <p className="help mb-2 lg:-mt-4">مثل المصعد أو الدفاع المدني. حدد البداية والنهاية، ويظهر تنبيه قبل 30 يومًا.</p>
+            {canEdit ? (
             <Link href="/service-contracts/create" className={`${btn} mb-4`}>
                 عقد خدمة جديد
             </Link>
+            ) : null}
             {contracts.data.length === 0 ? (
                 <Empty title="لا عقود خدمات" body="أضف عقد مصعد أو عقدًا باسم الجهة مثل حصنتك." />
             ) : (
@@ -38,9 +42,11 @@ export default function Index({ contracts }) {
                         );
                         const actions = (
                             <>
-                                <Link href={`/service-contracts/${contract.id}/edit`} className={btn}>
-                                    تعديل
-                                </Link>
+                                {canEdit ? (
+                                    <Link href={`/service-contracts/${contract.id}/edit`} className={btn}>
+                                        تعديل
+                                    </Link>
+                                ) : null}
                                 <a href={`/service-contracts/${contract.id}/print`} target="_blank" rel="noreferrer" className={btnOutline}>
                                     طباعة
                                 </a>
@@ -49,11 +55,12 @@ export default function Index({ contracts }) {
                                         حفظ الملف
                                     </FileShare>
                                 ) : null}
-                                {contract.payment_due ? (
+                                {canEdit && contract.payment_due ? (
                                     <button type="button" className={btn} onClick={() => router.post(`/service-contracts/${contract.id}/settle`)}>
                                         تم الدفع
                                     </button>
                                 ) : null}
+                                {canDelete ? (
                                 <button
                                     type="button"
                                     className={btnDanger}
@@ -68,6 +75,7 @@ export default function Index({ contracts }) {
                                 >
                                     حذف
                                 </button>
+                                ) : null}
                             </>
                         );
 

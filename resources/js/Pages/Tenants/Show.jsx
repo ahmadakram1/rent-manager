@@ -1,4 +1,4 @@
-import { Link } from '@inertiajs/react';
+import { Link, usePage } from '@inertiajs/react';
 import Attachment from '../../Components/Attachment';
 import Empty from '../../Components/Empty';
 import Money from '../../Components/Money';
@@ -19,6 +19,7 @@ function Fact({ label, value, ltr = false }) {
 }
 
 export default function Show({ tenant, leases }) {
+    const canEdit = usePage().props.auth.user?.can_edit;
     const identity = tenant.kind === 'company'
         ? [
             ['الاسم التجاري', tenant.trade_name],
@@ -34,9 +35,11 @@ export default function Show({ tenant, leases }) {
                         {tenant.kind_label}
                         {tenant.nationality ? ` — ${tenant.nationality}` : ''}
                     </p>
+                    {canEdit ? (
                     <Link href={`/tenants/${tenant.id}/edit`} className={btnLight}>
                         تعديل
                     </Link>
+                    ) : null}
                 </div>
                 <dl className="grid gap-3 sm:grid-cols-2 xl:grid-cols-3">
                     <Fact label="الهاتف" value={tenant.phone} ltr />

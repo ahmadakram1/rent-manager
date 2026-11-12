@@ -22,7 +22,7 @@ class StatementController extends Controller
         $propertyId = PropertyScope::requested($request->integer('property') ?: null);
 
         $units = PropertyScope::units(Unit::query())
-            ->with(['property', 'leases' => fn ($query) => $query->where('status', 'active')->with('tenant')])
+            ->with(['property', 'leases' => fn ($query) => $query->with('tenant')->orderByDesc('start_date')])
             ->when($propertyId, fn ($query) => $query->where('property_id', $propertyId))
             ->orderBy('property_id')
             ->orderBy('label')
@@ -35,7 +35,13 @@ class StatementController extends Controller
             ],
             'properties' => PropertyScope::properties(Property::query())->orderBy('name')->get(['id', 'name']),
             'units' => $units->map(function (Unit $unit) use ($balances) {
-                $lease = $unit->leases->first();
+                $lease = $unit->leases->first(fn (Lease $item) => $item->status->value === 'active')
+                    ?? $unit->leases->first(function (Lease $item) use ($balances) {
+                        $remaining = $balances[$item->id]['remaining'] ?? '0.00';
+
+                        return bccomp($remaining, '0.01', 2) >= 0;
+                    })
+                    ?? $unit->leases->first();
                 $money = $lease ? ($balances[$lease->id] ?? null) : null;
 
                 return [

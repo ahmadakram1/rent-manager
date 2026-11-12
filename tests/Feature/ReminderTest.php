@@ -146,7 +146,7 @@ class ReminderTest extends TestCase
         $lease = $this->lease('0501234567', '2026-01-01', '2026-12-01', $other);
         $user = User::factory()->create([
             'is_admin' => false,
-            'permissions' => ['reminders'],
+            'permissions' => ['reminders', 'edit'],
             'property_ids' => [$owned->id],
         ]);
 

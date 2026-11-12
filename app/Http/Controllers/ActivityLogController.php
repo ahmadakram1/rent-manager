@@ -99,6 +99,7 @@ class ActivityLogController extends Controller
             'reopened' => 'تراجع',
             'paid' => 'تسديد',
             'password' => 'كلمة المرور',
+            'two_factor' => 'رمز التطبيق',
             'login' => 'دخول',
             default => $action,
         };

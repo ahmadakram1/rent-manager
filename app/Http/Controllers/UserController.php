@@ -6,6 +6,7 @@ use App\Http\Requests\UserRequest;
 use App\Models\Property;
 use App\Models\User;
 use App\Services\ActivityLogger;
+use App\Services\TwoFactorService;
 use App\Support\Access;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Support\Collection;
@@ -16,13 +17,26 @@ class UserController extends Controller
 {
     public function index(): Response
     {
-        $labels = Access::all();
+        $labels = Access::labels();
         $propertyNames = Property::query()->orderBy('name')->pluck('name', 'id');
 
-        $users = User::query()->orderByDesc('is_admin')->orderBy('name')->get()->map(function (User $user) use ($labels, $propertyNames) {
-            $names = $user->is_admin
+        $sectionKeys = array_keys(Access::all());
+        $actionKeys = array_keys(Access::actions());
+
+        $users = User::query()->orderByDesc('is_admin')->orderBy('name')->get()->map(function (User $user) use ($labels, $propertyNames, $sectionKeys, $actionKeys) {
+            $keys = $user->is_admin ? [] : $user->permissionKeys();
+            $sections = $user->is_admin
                 ? ['كل الأقسام']
-                : array_map(fn (string $key) => $labels[$key] ?? $key, $user->permissionKeys());
+                : array_values(array_filter(array_map(
+                    fn (string $key) => in_array($key, $sectionKeys, true) ? ($labels[$key] ?? $key) : null,
+                    $keys,
+                )));
+            $actions = $user->is_admin
+                ? ['التعديل', 'الحذف']
+                : array_values(array_filter(array_map(
+                    fn (string $key) => in_array($key, $actionKeys, true) ? ($labels[$key] ?? $key) : null,
+                    $keys,
+                )));
 
             return [
                 'id' => $user->id,
@@ -30,7 +44,9 @@ class UserController extends Controller
                 'username' => $user->username,
                 'is_admin' => $user->is_admin,
                 'role' => $user->is_admin ? 'مدير' : 'مستخدم',
-                'permissions' => $names,
+                'permissions' => array_values(array_filter([...$sections, ...$actions])),
+                'sections' => $sections,
+                'actions' => $actions,
                 'properties' => $user->is_admin
                     ? []
                     : array_values(array_filter(array_map(
@@ -49,6 +65,7 @@ class UserController extends Controller
         return Inertia::render('Users/Form', [
             'user' => null,
             'sections' => Access::options(),
+            'actions' => Access::actionOptions(),
             'properties' => $this->propertyOptions(),
         ]);
     }
@@ -72,8 +89,10 @@ class UserController extends Controller
                 'permissions' => $user->is_admin ? [] : $user->permissionKeys(),
                 'property_ids' => $user->assignedPropertyIds(),
                 'self' => $user->is(auth()->user()),
+                'two_factor_enabled' => app(TwoFactorService::class)->enabled($user),
             ],
             'sections' => Access::options(),
+            'actions' => Access::actionOptions(),
             'properties' => $this->propertyOptions(),
         ]);
     }
@@ -92,6 +111,18 @@ class UserController extends Controller
         ActivityLogger::record('updated', 'user', 'عُدّل المستخدم '.$user->name);
 
         return redirect()->route('users.index')->with('success', 'تم تحديث المستخدم.');
+    }
+
+    public function disableTwoFactor(User $user, TwoFactorService $twoFactor): RedirectResponse
+    {
+        if (! $twoFactor->enabled($user)) {
+            return back()->with('error', 'رمز التطبيق غير مفعّل لهذا المستخدم.');
+        }
+
+        $twoFactor->disable($user);
+        ActivityLogger::record('password', 'two_factor', 'أوقف المدير رمز التطبيق للمستخدم '.$user->name);
+
+        return back()->with('success', 'تم إيقاف رمز التطبيق لهذا المستخدم.');
     }
 
     public function destroy(User $user): RedirectResponse

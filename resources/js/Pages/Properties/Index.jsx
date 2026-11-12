@@ -10,6 +10,7 @@ import useConfirm from '../../lib/useConfirm';
 export default function Index({ properties, filters }) {
     const confirm = useConfirm();
     const canCreate = usePage().props.auth.user?.can_create_property;
+    const canEdit = usePage().props.auth.user?.can_edit;
     const canDelete = usePage().props.auth.user?.can_delete_property;
     const [values, update] = useListFilters('/properties', { q: filters.q || '' });
 
@@ -40,9 +41,11 @@ export default function Index({ properties, filters }) {
                         const occupancy = `${property.occupied_count} مشغولة من ${property.units_count} وحدة`;
                         const actions = (
                             <>
-                                <Link href={`/properties/${property.id}/edit`} className={btn}>
-                                    تعديل
-                                </Link>
+                                {canEdit ? (
+                                    <Link href={`/properties/${property.id}/edit`} className={btn}>
+                                        تعديل
+                                    </Link>
+                                ) : null}
                                 <Link href={`/properties/${property.id}`} className={btnOutline}>
                                     التفاصيل
                                 </Link>

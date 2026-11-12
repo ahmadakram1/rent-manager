@@ -1,4 +1,4 @@
-import { Link, router } from '@inertiajs/react';
+import { Link, router, usePage } from '@inertiajs/react';
 import { useEffect, useState } from 'react';
 import EarlyDueMarker from '../../Components/EarlyDueMarker';
 import FileShare from '../../Components/FileShare';
@@ -9,6 +9,7 @@ import { btn, btnDanger, btnLight, btnOutline } from '../../lib/ui';
 import useConfirm from '../../lib/useConfirm';
 
 export default function Show({ lease, charges, deposits = [], contract_checks = [] }) {
+    const canEdit = usePage().props.auth.user?.can_edit;
     const confirm = useConfirm();
     const [closing, setClosing] = useState(false);
     const [clearanceName, setClearanceName] = useState('');
@@ -77,18 +78,20 @@ export default function Show({ lease, charges, deposits = [], contract_checks = 
                         ملف العقد
                     </FileShare>
                 ) : null}
-                <Link href={`/leases/${lease.id}/edit`} className={btnLight}>
-                    تعديل
-                </Link>
+                {canEdit ? (
+                    <Link href={`/leases/${lease.id}/edit`} className={btnLight}>
+                        تعديل
+                    </Link>
+                ) : null}
                 <Link href={`/units/${lease.unit_id}/statement`} className={btnLight}>
                     كشف الحساب
                 </Link>
-                {Number(lease.remaining) > 0 ? (
+                {canEdit && Number(lease.remaining) > 0 ? (
                     <Link href={`/collections/create?lease=${lease.id}&return=${encodeURIComponent(`/leases/${lease.id}`)}`} className={btn}>
                         تحصيل
                     </Link>
                 ) : null}
-                {lease.can_end && !lease.active ? (
+                {canEdit && lease.can_end && !lease.active ? (
                     Number(lease.remaining) > 0 ? (
                         <Link
                             href={`/collections/create?lease=${lease.id}&finish=1&return=${encodeURIComponent(`/leases/${lease.id}`)}`}
@@ -102,12 +105,12 @@ export default function Show({ lease, charges, deposits = [], contract_checks = 
                         </button>
                     )
                 ) : null}
-                {!lease.active ? (
+                {canEdit && !lease.active ? (
                     <Link href={`/leases/${lease.id}/renew`} className={btnOutline}>
                         تجديد
                     </Link>
                 ) : null}
-                {lease.can_end && lease.active ? (
+                {canEdit && lease.can_end && lease.active ? (
                     Number(lease.overdue) > 0 ? (
                         <Link
                             href={`/collections/create?lease=${lease.id}&closing=1&return=${encodeURIComponent(`/leases/${lease.id}`)}`}
@@ -120,7 +123,7 @@ export default function Show({ lease, charges, deposits = [], contract_checks = 
                             إغلاق العقد
                         </button>
                     )
-                ) : lease.can_end ? null : (
+                ) : !canEdit || lease.can_end ? null : (
                     <button
                         type="button"
                         className={btnOutline}
@@ -171,7 +174,7 @@ export default function Show({ lease, charges, deposits = [], contract_checks = 
                                         {deposit.checks.map((check) => (
                                             <li key={check.id} className="flex flex-wrap items-center gap-2 text-sm">
                                                 <span>شيك {check.number} — {check.bank} — <Money value={check.amount} /> — {formatDate(check.due_on)} — {check.status_label}</span>
-                                                {check.pending && check.ready ? (
+                                                {canEdit && check.pending && check.ready ? (
                                                     <>
                                                         <button
                                                             type="button"
@@ -207,7 +210,7 @@ export default function Show({ lease, charges, deposits = [], contract_checks = 
                                         ))}
                                     </ul>
                                 ) : null}
-                                {deposit.open ? (
+                                {canEdit && deposit.open ? (
                                     <Link href={`/deposits/${deposit.id}/return`} className={btnLight}>
                                         إرجاع التأمين
                                     </Link>
@@ -218,7 +221,7 @@ export default function Show({ lease, charges, deposits = [], contract_checks = 
                 ) : (
                     <p className="mt-3 text-sm">لا يوجد تأمين على هذه الوحدة لهذا المستأجر.</p>
                 )}
-                {lease.can_take_deposit ? (
+                {canEdit && lease.can_take_deposit ? (
                     <Link href={`/leases/${lease.id}/deposit`} className={`${btn} mt-3`}>
                         قبض تأمين
                     </Link>
@@ -240,7 +243,7 @@ export default function Show({ lease, charges, deposits = [], contract_checks = 
                                 </div>
                                 <div className="flex flex-wrap items-center gap-2">
                                     <Money value={check.amount} className="font-extrabold" />
-                                    {check.status === 'pending' && check.ready ? (
+                                    {canEdit && check.status === 'pending' && check.ready ? (
                                         <>
                                             <button
                                                 type="button"
@@ -260,11 +263,11 @@ export default function Show({ lease, charges, deposits = [], contract_checks = 
                                             <Link href={`/checks/${check.id}/cash`} className={btnLight}>استلام نقد وإعادة الشيك</Link>
                                         </>
                                     ) : null}
-                                    {check.status === 'partial' ? (
+                                    {canEdit && check.status === 'partial' ? (
                                         <Link href={`/checks/${check.id}/cash`} className={btnLight}>استلام نقد وإعادة الشيك</Link>
                                     ) : null}
                                     {check.status === 'pending' && !check.ready ? <p className="text-sm text-muted">بانتظار تاريخ الاستحقاق</p> : null}
-                                    {check.status === 'returned' ? (
+                                    {canEdit && check.status === 'returned' ? (
                                         <>
                                             <button
                                                 type="button"
@@ -284,7 +287,7 @@ export default function Show({ lease, charges, deposits = [], contract_checks = 
                                             <Link href={`/checks/${check.id}/cash`} className={btnLight}>استلمنا نقدًا وأعدنا الشيك</Link>
                                         </>
                                     ) : null}
-                                    {check.status === 'deposited' ? (
+                                    {canEdit && check.status === 'deposited' ? (
                                         <button
                                             type="button"
                                             className={btnDanger}
@@ -322,7 +325,7 @@ export default function Show({ lease, charges, deposits = [], contract_checks = 
                         </div>
                         <div className="flex flex-wrap items-center gap-2">
                             <Money value={charge.remaining} className="font-extrabold" />
-                            {charge.can_defer ? (
+                            {canEdit && charge.can_defer ? (
                                 <button
                                     type="button"
                                     className={btnOutline}
@@ -340,7 +343,7 @@ export default function Show({ lease, charges, deposits = [], contract_checks = 
                                     تأجيل
                                 </button>
                             ) : null}
-                            {Number(charge.remaining) > 0 ? (
+                            {canEdit && Number(charge.remaining) > 0 ? (
                                 <Link href={`/collections/create?lease=${lease.id}&charge=${charge.id}&return=${encodeURIComponent(`/leases/${lease.id}`)}`} className={btn}>
                                     تحصيل
                                 </Link>

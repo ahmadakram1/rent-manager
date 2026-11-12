@@ -218,7 +218,7 @@ class ReceiptSignLinkTest extends TestCase
         ]);
         $user = User::factory()->create([
             'is_admin' => false,
-            'permissions' => ['collections', 'receipts'],
+            'permissions' => ['collections', 'receipts', 'edit'],
             'property_ids' => [$other->id],
         ]);
 
@@ -256,7 +256,7 @@ class ReceiptSignLinkTest extends TestCase
         $lease = $this->dueLease();
         $accountant = User::factory()->create([
             'is_admin' => false,
-            'permissions' => ['collections', 'receipts'],
+            'permissions' => ['collections', 'receipts', 'edit'],
             'property_ids' => [$lease->unit->property_id],
         ]);
 

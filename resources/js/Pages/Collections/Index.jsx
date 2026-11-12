@@ -1,4 +1,4 @@
-import { Link, router } from '@inertiajs/react';
+import { Link, router, usePage } from '@inertiajs/react';
 import Empty from '../../Components/Empty';
 import ListTable from '../../Components/ListTable';
 import Money from '../../Components/Money';
@@ -9,7 +9,7 @@ import { useListFilters } from '../../lib/listFilter';
 import { btn, btnLight, input } from '../../lib/ui';
 import useConfirm from '../../lib/useConfirm';
 
-function ChargeTable({ items, empty, showDue = false }) {
+function ChargeTable({ items, empty, showDue = false, canEdit = false }) {
     if (items.length === 0) {
         return <Empty title={empty} />;
     }
@@ -19,11 +19,11 @@ function ChargeTable({ items, empty, showDue = false }) {
             minWidth="860px"
             columns={showDue ? ['المستأجر', 'الوحدة', 'الفترة', 'الاستحقاق', 'المبلغ', ''] : ['المستأجر', 'الوحدة', 'الفترة', 'المبلغ', '']}
             rows={items.map((item) => {
-                const collect = (
+                const collect = canEdit ? (
                     <Link href={`/collections/create?lease=${item.lease_id}&charge=${item.id}`} className={btn}>
                         تحصيل
                     </Link>
-                );
+                ) : null;
                 const details = [
                     { label: 'الوحدة', value: item.unit },
                     { label: 'الفترة', value: item.period },
@@ -86,7 +86,10 @@ function askDeposit(confirm, check, label) {
     });
 }
 
-function checkActions(check, confirm) {
+function checkActions(check, confirm, canEdit) {
+    if (!canEdit) {
+        return null;
+    }
     if (check.status === 'pending' && check.ready) {
         return (
             <div className="inline-flex flex-wrap items-center gap-2">
@@ -145,6 +148,7 @@ function SelectField({ label, value, options, onChange }) {
 
 export default function Index({ due_month, overdue, checks, filters = {}, properties = [], tenants = [], years = [], months = [], due_title = 'استحقاق هذا الشهر' }) {
     const confirm = useConfirm();
+    const canEdit = usePage().props.auth.user?.can_edit;
     const [values, update] = useListFilters('/collections', {
         property: filters.property || '',
         tenant: filters.tenant || '',
@@ -188,15 +192,17 @@ export default function Index({ due_month, overdue, checks, filters = {}, proper
                     <SelectField label="من شهر" value={values.from} options={months} onChange={(from) => update({ from })} />
                     <SelectField label="إلى شهر" value={values.to} options={months} onChange={(to) => update({ to })} />
                 </div>
+                {canEdit ? (
                 <Link href="/collections/create" className={`${btn} w-full shrink-0 xl:w-auto`}>
                     قبض جديد
                 </Link>
+                ) : null}
             </div>
             <p className="help mb-5">الافتراضي من يناير حتى هذا الشهر. المتأخر يبقى ظاهرًا حتى لو نُسي شهر سابق، سواء كان داخل الفترة أو قبلها.</p>
             <h2 className="mb-2 font-extrabold text-lg md:text-2xl">المتأخرون</h2>
-            <ChargeTable items={overdue} empty="لا متأخرات" showDue />
+            <ChargeTable items={overdue} empty="لا متأخرات" showDue canEdit={canEdit} />
             <h2 className="mb-3 mt-5 font-extrabold md:mb-3 md:mt-8 text-lg md:text-2xl">{due_title}</h2>
-            <ChargeTable items={due_month} empty="لا مبالغ مستحقة في هذه الفترة" showDue />
+            <ChargeTable items={due_month} empty="لا مبالغ مستحقة في هذه الفترة" showDue canEdit={canEdit} />
             <h2 id="checks" className="mb-2 mt-5 font-extrabold md:mb-3 md:mt-8 text-lg md:text-2xl">
                 الشيكات
             </h2>
@@ -207,7 +213,7 @@ export default function Index({ due_month, overdue, checks, filters = {}, proper
                     minWidth="980px"
                     columns={['رقم الشيك', 'المستأجر', 'الوحدة', 'البنك', 'الاستحقاق', 'المبلغ', 'الحالة', '']}
                     rows={checks.map((check) => {
-                        const actions = checkActions(check, confirm);
+                        const actions = checkActions(check, confirm, canEdit);
 
                         return {
                             id: check.id,

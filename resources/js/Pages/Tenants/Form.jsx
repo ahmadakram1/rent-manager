@@ -1,4 +1,4 @@
-import { router, useForm } from '@inertiajs/react';
+import { router, useForm, usePage } from '@inertiajs/react';
 import { useRef, useState } from 'react';
 import Attachment from '../../Components/Attachment';
 import EmiratesIdInput from '../../Components/EmiratesIdInput';
@@ -12,6 +12,7 @@ import useConfirm from '../../lib/useConfirm';
 
 export default function Form({ tenant, kinds, nationalities = [], units = [] }) {
     const editing = Boolean(tenant?.id);
+    const canDelete = usePage().props.auth.user?.can_delete;
     const [unitId, setUnitId] = useState(tenant?.unit_id ? String(tenant.unit_id) : '');
     const selectedUnit = units.find((unit) => String(unit.id) === String(unitId));
     const confirm = useConfirm();
@@ -221,7 +222,7 @@ export default function Form({ tenant, kinds, nationalities = [], units = [] }) 
                     <button className={btn} disabled={form.processing}>
                         {form.processing ? 'جارٍ الحفظ…' : 'حفظ'}
                     </button>
-                    {editing ? (
+                    {editing && canDelete ? (
                         <button
                             type="button"
                             className={btnDanger}

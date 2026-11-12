@@ -1,4 +1,4 @@
-import { Link } from '@inertiajs/react';
+import { Link, usePage } from '@inertiajs/react';
 import Empty from '../../Components/Empty';
 import ListTable from '../../Components/ListTable';
 import Money from '../../Components/Money';
@@ -10,6 +10,7 @@ import { useListFilters } from '../../lib/listFilter';
 import { btn, btnOutline, input } from '../../lib/ui';
 
 export default function Index({ leases, filters, properties = [] }) {
+    const canEdit = usePage().props.auth.user?.can_edit;
     const [values, update] = useListFilters('/leases', {
         q: filters.q || '',
         property: filters.property || '',
@@ -34,6 +35,7 @@ export default function Index({ leases, filters, properties = [] }) {
                         searchPlaceholder="ابحث عن عقار"
                     />
                 </div>
+                {canEdit ? (
                 <div className="flex flex-wrap gap-2">
                     <Link href="/leases/import" className={btn}>
                         رفع عقد PDF
@@ -42,6 +44,7 @@ export default function Index({ leases, filters, properties = [] }) {
                         عقد جديد
                     </Link>
                 </div>
+                ) : null}
             </div>
             {leases.data.length === 0 ? (
                 <Empty title="لا عقود" body="العقد سنوي، والتحصيل حسب عدد الدفعات في يوم الاستحقاق." />
@@ -57,19 +60,21 @@ export default function Index({ leases, filters, properties = [] }) {
                             : `/leases/${lease.id}?close=1`;
                         const actions = (
                             <>
-                                {expired && !lease.closed ? (
+                                {canEdit && expired && !lease.closed ? (
                                     <Link href={finishHref} className={btn}>
                                         إنهاء
                                     </Link>
                                 ) : null}
-                                {expired ? (
+                                {canEdit && expired ? (
                                     <Link href={`/leases/${lease.id}/renew`} className={btnOutline}>
                                         تجديد
                                     </Link>
                                 ) : null}
-                                <Link href={`/leases/${lease.id}/edit`} className={btn}>
-                                    تعديل
-                                </Link>
+                                {canEdit ? (
+                                    <Link href={`/leases/${lease.id}/edit`} className={btn}>
+                                        تعديل
+                                    </Link>
+                                ) : null}
                                 <Link href={`/leases/${lease.id}`} className={btnOutline}>
                                     التفاصيل
                                 </Link>

@@ -1,10 +1,10 @@
-import { useForm } from '@inertiajs/react';
+import { router, useForm } from '@inertiajs/react';
 import Field from '../../Components/Field';
 import PropertyMultiSelect from '../../Components/PropertyMultiSelect';
 import AppLayout from '../../Layouts/AppLayout';
 import { btn, card, input } from '../../lib/ui';
 
-export default function Form({ user, sections, properties = [] }) {
+export default function Form({ user, sections, actions = [], properties = [] }) {
     const form = useForm({
         name: user?.name ?? '',
         username: user?.username ?? '',
@@ -44,7 +44,7 @@ export default function Form({ user, sections, properties = [] }) {
         <AppLayout title={user ? 'تعديل مستخدم' : 'مستخدم جديد'}>
             <form onSubmit={submit} className={`${card} space-y-5`}>
                 <p className="help">
-                    المدير يرى كل الأقسام وكل العقارات. غير المدير يدخل الأقسام التي تحددها، ولا يرى إلا العقارات التي تختارها له.
+                    المدير يرى كل الأقسام وكل العقارات، ويعدّل ويحذف. غير المدير يدخل الأقسام التي تحددها، ولا يرى إلا العقارات التي تختارها له. التعديل والحذف لا يُمنحان إلا إذا فعّلتهما أنت.
                 </p>
                 <div className="grid gap-4 md:grid-cols-2">
                 <Field label="الاسم" required error={form.errors.name}>
@@ -105,15 +105,45 @@ export default function Form({ user, sections, properties = [] }) {
                             ))}
                         </div>
                         <div className="mt-5">
+                            <p className="mb-3 font-bold">صلاحيات العمل</p>
+                            <p className="help mb-3">
+                                مشاهدة القسم لا تكفي. فعّل التعديل حتى ينشئ ويغيّر، والحذف حتى يمسح. يمكن تفعيل واحدة دون الأخرى.
+                            </p>
+                            <div className="grid gap-2 sm:grid-cols-2">
+                                {actions.map((action) => (
+                                    <label key={action.key} className="flex items-center gap-3 rounded-2xl bg-sand px-4 py-3 font-bold">
+                                        <input
+                                            type="checkbox"
+                                            checked={form.data.permissions.includes(action.key)}
+                                            onChange={() => toggle(action.key)}
+                                        />
+                                        {action.label}
+                                    </label>
+                                ))}
+                            </div>
+                        </div>
+                        <div className="mt-5">
                             <p className="mb-1 font-bold">العقارات</p>
                             <p className="help mb-3">
-                                فارغ يعني لا يصل إلى أي عقار. على العقارات المحددة يستطيع تعديل العقار وإضافة الوحدات وتعديلها، دون حذف ودون إضافة عقار جديد. التحصيل وكشف الحساب يقتصران على هذه العقارات.
+                                فارغ يعني لا يصل إلى أي عقار. التحصيل وكشف الحساب يقتصران على هذه العقارات. إضافة عقار جديد تحتاج صلاحية العقارات مع التعديل، والحذف يحتاج صلاحية الحذف.
                             </p>
                             {form.errors.property_ids ? <p className="mb-2 font-bold text-clay">{form.errors.property_ids}</p> : null}
                             <PropertyMultiSelect properties={properties} selected={form.data.property_ids} onToggle={toggleProperty} />
                         </div>
                     </div>
                 )}
+                {user?.two_factor_enabled ? (
+                    <div className="rounded-xl bg-mist px-4 py-3">
+                        <p className="text-sm font-medium">رمز التطبيق مفعّل على هذا الحساب.</p>
+                        <button
+                            type="button"
+                            className={`${btn} mt-3`}
+                            onClick={() => router.post(`/users/${user.id}/two-factor/disable`)}
+                        >
+                            إيقاف رمز التطبيق
+                        </button>
+                    </div>
+                ) : null}
                 <div className="flex flex-wrap gap-3">
                     <button className={btn} disabled={form.processing}>
                         حفظ

@@ -1,4 +1,4 @@
-import { Link, router } from '@inertiajs/react';
+import { Link, router, usePage } from '@inertiajs/react';
 import Empty from '../../Components/Empty';
 import FileShare from '../../Components/FileShare';
 import ListTable from '../../Components/ListTable';
@@ -28,6 +28,8 @@ function MonthSelect({ label, value, months, onChange }) {
 
 export default function Index({ expenses, filters, properties, years = [], months = [] }) {
     const confirm = useConfirm();
+    const canEdit = usePage().props.auth.user?.can_edit;
+    const canDelete = usePage().props.auth.user?.can_delete;
     const [values, update] = useListFilters('/expenses', {
         property: filters.property || '',
         year: filters.year || '',
@@ -63,9 +65,11 @@ export default function Index({ expenses, filters, properties, years = [], month
                     <MonthSelect label="من شهر" value={values.from} months={months} onChange={(from) => update({ from })} />
                     <MonthSelect label="إلى شهر" value={values.to} months={months} onChange={(to) => update({ to })} />
                 </div>
+                {canEdit ? (
                 <Link href="/expenses/create" className={`${btn} w-full shrink-0 xl:w-auto`}>
                     مصروف جديد
                 </Link>
+                ) : null}
             </div>
             <p className="help mb-3">الأشهر داخل السنة المختارة. القائمة تعرض مصروفات هذه الفترة فقط.</p>
             {expenses.data.length === 0 ? (
@@ -77,9 +81,11 @@ export default function Index({ expenses, filters, properties, years = [], month
                     rows={expenses.data.map((expense) => {
                         const actions = (
                             <>
-                                <Link href={`/expenses/${expense.id}/edit`} className={btn}>
-                                    تعديل
-                                </Link>
+                                {canEdit ? (
+                                    <Link href={`/expenses/${expense.id}/edit`} className={btn}>
+                                        تعديل
+                                    </Link>
+                                ) : null}
                                 <a href={`/expenses/${expense.id}/print`} target="_blank" rel="noreferrer" className={btnOutline}>
                                     طباعة
                                 </a>
@@ -88,6 +94,7 @@ export default function Index({ expenses, filters, properties, years = [], month
                                         حفظ الملف
                                     </FileShare>
                                 ) : null}
+                                {canDelete ? (
                                 <button
                                     type="button"
                                     className={btnDanger}
@@ -102,6 +109,7 @@ export default function Index({ expenses, filters, properties, years = [], month
                                 >
                                     حذف
                                 </button>
+                                ) : null}
                             </>
                         );
 

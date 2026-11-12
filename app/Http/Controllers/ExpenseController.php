@@ -120,6 +120,10 @@ class ExpenseController extends Controller
     {
         PropertyScope::authorizeExpense($expense);
 
+        if (! request()->user()?->canEdit()) {
+            return redirect()->route('expenses.index');
+        }
+
         return redirect()->route('expenses.edit', $expense);
     }
 

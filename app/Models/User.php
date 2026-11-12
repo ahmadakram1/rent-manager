@@ -10,7 +10,7 @@ use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Foundation\Auth\User as Authenticatable;
 
 #[Fillable(['name', 'username', 'password', 'is_admin', 'permissions', 'property_ids'])]
-#[Hidden(['password', 'remember_token'])]
+#[Hidden(['password', 'remember_token', 'two_factor_secret', 'two_factor_recovery_codes'])]
 class User extends Authenticatable
 {
     /** @use HasFactory<UserFactory> */
@@ -58,6 +58,16 @@ class User extends Authenticatable
         }
 
         return in_array($permission, $this->permissions ?? [], true);
+    }
+
+    public function canEdit(): bool
+    {
+        return $this->allows('edit');
+    }
+
+    public function canDelete(): bool
+    {
+        return $this->allows('delete');
     }
 
     public function homePath(): string

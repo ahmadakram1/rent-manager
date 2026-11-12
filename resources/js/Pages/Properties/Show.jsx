@@ -9,6 +9,7 @@ import useConfirm from '../../lib/useConfirm';
 export default function Show({ property, units, expenses, contracts, show_expenses = true, show_services = true }) {
     const confirm = useConfirm();
     const auth = usePage().props.auth.user;
+    const canEdit = auth?.can_edit;
     const canDelete = auth?.can_delete_property;
     const canStatements = (auth?.permissions ?? []).includes('statements');
     const remove = () => {
@@ -42,10 +43,12 @@ export default function Show({ property, units, expenses, contracts, show_expens
             </dl>
             {property.notes ? <p className="mb-6">{property.notes}</p> : null}
             <div className="mb-6 flex flex-wrap gap-3">
-                <Link href={`/properties/${property.id}/edit`} className={btnLight}>
-                    تعديل
-                </Link>
-                {property.standalone ? null : (
+                {canEdit ? (
+                    <Link href={`/properties/${property.id}/edit`} className={btnLight}>
+                        تعديل
+                    </Link>
+                ) : null}
+                {property.standalone || !canEdit ? null : (
                     <Link href={`/units/create?property=${property.id}`} className={btn}>
                         وحدة جديدة
                     </Link>
@@ -81,9 +84,11 @@ export default function Show({ property, units, expenses, contracts, show_expens
                             </div>
                             {unit.tenant ? <p className="mt-3 font-bold">{unit.tenant}</p> : null}
                             <div className="mt-4 flex flex-wrap gap-3">
-                                <Link href={`/units/${unit.id}/edit`} className={btnOutline}>
-                                    تعديل
-                                </Link>
+                                {canEdit ? (
+                                    <Link href={`/units/${unit.id}/edit`} className={btnOutline}>
+                                        تعديل
+                                    </Link>
+                                ) : null}
                                 {canStatements ? (
                                     <Link href={`/units/${unit.id}/statement`} className={btnOutline}>
                                         كشف الحساب
@@ -116,9 +121,11 @@ export default function Show({ property, units, expenses, contracts, show_expens
                     ))}
                 </div>
             )}
+            {canEdit ? (
             <Link href={`/expenses/create?property=${property.id}`} className={`${btnLight} mt-3`}>
                 مصروف جديد
             </Link>
+            ) : null}
             </>
             ) : null}
 
@@ -130,12 +137,21 @@ export default function Show({ property, units, expenses, contracts, show_expens
             ) : (
                 <div className="space-y-2">
                     {contracts.map((contract) => (
+                        canEdit ? (
                         <Link key={contract.id} href={`/service-contracts/${contract.id}/edit`} className="block rounded-2xl bg-paper px-4 py-3">
                             <p className="font-extrabold">{contract.title}</p>
                             <p className="help">
                                 {contract.provider_name} — حتى {formatDate(contract.end_date)}
                             </p>
                         </Link>
+                        ) : (
+                        <article key={contract.id} className="block rounded-2xl bg-paper px-4 py-3">
+                            <p className="font-extrabold">{contract.title}</p>
+                            <p className="help">
+                                {contract.provider_name} — حتى {formatDate(contract.end_date)}
+                            </p>
+                        </article>
+                        )
                     ))}
                 </div>
             )}

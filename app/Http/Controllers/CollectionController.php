@@ -71,7 +71,6 @@ class CollectionController extends Controller
 
         $overdue = $this->visibleCharges($propertyId, $tenantId)
             ->where('due_date', '<', $todayText)
-            ->whereYear('due_date', $year)
             ->orderBy('due_date')
             ->orderBy('id')
             ->get();
@@ -127,29 +126,24 @@ class CollectionController extends Controller
         }
         $closing = request()->boolean('closing');
         $finish = request()->boolean('finish');
-        $suggested = $this->suggestedAmount($selected, request()->integer('charge'));
+        $chargeId = request()->integer('charge');
+        $suggested = $this->suggestedAmount($selected, $chargeId);
+        $selectedLease = $selected ? Lease::query()->find($selected) : null;
         $nextMonth = null;
-        if ($finish && $selected) {
-            $finishLease = Lease::query()->find($selected);
-            if ($finishLease) {
-                $suggested = $finishLease->outstandingAmount();
+        if ($finish && $selectedLease) {
+            $suggested = $selectedLease->outstandingAmount();
+        }
+        if ($closing && $selectedLease) {
+            $overdue = $selectedLease->overdueAmount();
+            if (bccomp($overdue, '0.01', 2) >= 0) {
+                $suggested = $overdue;
             }
         }
-        if ($closing && $selected) {
-            $closingLease = Lease::query()->find($selected);
-            if ($closingLease) {
-                $overdue = $closingLease->overdueAmount();
-                if (bccomp($overdue, '0.01', 2) >= 0) {
-                    $suggested = $overdue;
-                }
-                $upcoming = $closingLease->charges()
-                    ->where('waived', false)
-                    ->whereColumn('paid_amount', '<', 'amount')
-                    ->whereDate('due_date', '>=', today()->toDateString())
-                    ->orderBy('due_date')
-                    ->first();
-                $nextMonth = $upcoming?->remaining();
-            }
+        if ($selectedLease) {
+            $currentCharge = $chargeId
+                ? RentCharge::query()->whereKey($chargeId)->where('lease_id', $selectedLease->id)->first()
+                : null;
+            $nextMonth = $this->nextInstallment($selectedLease, $currentCharge);
         }
 
         $leases = PropertyScope::leases(Lease::query()
@@ -365,6 +359,31 @@ class CollectionController extends Controller
         }
 
         return $path;
+    }
+
+    private function nextInstallment(Lease $lease, ?RentCharge $current): ?string
+    {
+        $query = $lease->charges()
+            ->where('waived', false)
+            ->whereColumn('paid_amount', '<', 'amount')
+            ->orderBy('due_date')
+            ->orderBy('id');
+
+        if ($current) {
+            $query->where(function ($inner) use ($current) {
+                $inner->whereDate('due_date', '>', $current->due_date->toDateString())
+                    ->orWhere(function ($sameDay) use ($current) {
+                        $sameDay->whereDate('due_date', $current->due_date->toDateString())
+                            ->where('id', '>', $current->id);
+                    });
+            });
+        } else {
+            $query->whereDate('due_date', '>=', today()->toDateString());
+        }
+
+        $upcoming = $query->first();
+
+        return $upcoming ? $upcoming->remaining() : null;
     }
 
     private function suggestedAmount(?int $leaseId, int $chargeId): ?string

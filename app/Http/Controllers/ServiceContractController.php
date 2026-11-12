@@ -50,6 +50,10 @@ class ServiceContractController extends Controller
     {
         PropertyScope::authorizeService($serviceContract);
 
+        if (! request()->user()?->canEdit()) {
+            return redirect()->route('service-contracts.index');
+        }
+
         return redirect()->route('service-contracts.edit', $serviceContract);
     }
 

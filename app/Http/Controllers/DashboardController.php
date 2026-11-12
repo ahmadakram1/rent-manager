@@ -110,8 +110,19 @@ class DashboardController extends Controller
             return [];
         }
 
-        return array_values(array_filter($alerts, function (array $alert) use ($user) {
+        return array_values(array_filter(array_map(function (array $alert) use ($user) {
             $href = $alert['href'];
+
+            if (str_contains($href, '/collections/create') && ! $user->canEdit()) {
+                $alert['href'] = '/collections';
+                $href = $alert['href'];
+            }
+
+            if (str_contains($href, '/statement') && ! $user->allows('statements') && $user->allows('collections')) {
+                $alert['href'] = '/collections';
+                $href = $alert['href'];
+            }
+
             $permission = match (true) {
                 str_starts_with($href, '/approvals') => 'dashboard',
                 str_starts_with($href, '/collections') => 'collections',
@@ -119,13 +130,13 @@ class DashboardController extends Controller
                 str_starts_with($href, '/leases') => 'leases',
                 str_starts_with($href, '/service-contracts') => 'services',
                 str_starts_with($href, '/expenses') => 'expenses',
-                str_starts_with($href, '/properties') => 'properties',
+                str_starts_with($href, '/properties') => 'property-area',
                 str_starts_with($href, '/tenants') => 'tenants',
-                str_starts_with($href, '/units') => 'units',
+                str_starts_with($href, '/units') => 'unit-area',
                 default => 'dashboard',
             };
 
-            return $user->allows($permission);
-        }));
+            return $user->allows($permission) ? $alert : null;
+        }, $alerts)));
     }
 }

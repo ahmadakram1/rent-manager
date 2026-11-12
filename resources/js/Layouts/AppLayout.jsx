@@ -18,6 +18,7 @@ const links = [
     { key: 'statements', href: '/statements', label: 'كشف الحساب' },
     { key: 'expenses', href: '/expenses', label: 'المصروفات' },
     { key: 'services', href: '/service-contracts', label: 'عقود الخدمات' },
+    { key: 'account', href: '/password', label: 'الحساب' },
 ];
 
 function isActive(path, href) {
@@ -93,6 +94,10 @@ export default function AppLayout({ title, children }) {
             return Boolean(auth.user?.is_admin);
         }
 
+        if (link.href === '/password') {
+            return true;
+        }
+
         if (link.href === '/properties' || link.href === '/units') {
             return Boolean(auth.user?.property_access) || allowed.includes(link.key);
         }
@@ -138,11 +143,6 @@ export default function AppLayout({ title, children }) {
                             </Link>
                         </>
                     ) : null}
-                    {auth.user?.is_admin ? (
-                        <Link href="/password" className="block text-sm font-medium text-paper/75">
-                            تغيير كلمة المرور
-                        </Link>
-                    ) : null}
                     <button type="button" onClick={() => router.post('/logout')} className={btnPaper}>
                         خروج
                     </button>
@@ -169,11 +169,6 @@ export default function AppLayout({ title, children }) {
                                         المستخدمون
                                     </Link>
                                 </>
-                            ) : null}
-                            {auth.user?.is_admin ? (
-                                <Link href="/password" onClick={() => setOpen(false)} className="block text-sm font-medium">
-                                    تغيير كلمة المرور
-                                </Link>
                             ) : null}
                             <button type="button" onClick={() => router.post('/logout')} className={btnPaper}>
                                 خروج
@@ -203,6 +198,15 @@ export default function AppLayout({ title, children }) {
                     ) : null}
                     {flash?.error ? (
                         <div className="mb-4 rounded-lg bg-white px-3 py-2 text-sm font-medium text-clay ring-1 ring-clay/20">{flash.error}</div>
+                    ) : null}
+                    {auth.user && !auth.user.two_factor_enabled && path !== '/password' ? (
+                        <Link href="/password" className="mb-4 flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-pine/20 bg-paper px-4 py-3">
+                            <span className="min-w-0">
+                                <span className="block font-semibold">فعّل رمز التطبيق</span>
+                                <span className="mt-1 block text-sm text-ink">الدخول ما زال بكلمة المرور فقط إلى أن تمسحه من الحساب وتأكد الرمز.</span>
+                            </span>
+                            <span className={`${btn} shrink-0`}>الحساب</span>
+                        </Link>
                     ) : null}
                     <h1 className="mb-5 hidden text-2xl font-semibold lg:block">{title}</h1>
                     {children}

@@ -131,7 +131,7 @@ class UnitController extends Controller
 
     public function destroy(Unit $unit): RedirectResponse
     {
-        abort_unless(request()->user()?->allows('units'), 403);
+        abort_unless(request()->user()?->allows('units') && request()->user()?->canDelete(), 403);
         PropertyScope::authorizeUnit($unit);
 
         if ($unit->property->singleUnit()) {

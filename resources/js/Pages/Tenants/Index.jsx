@@ -1,4 +1,4 @@
-import { Link, router } from '@inertiajs/react';
+import { Link, router, usePage } from '@inertiajs/react';
 import Empty from '../../Components/Empty';
 import ListTable from '../../Components/ListTable';
 import Pager from '../../Components/Pager';
@@ -11,6 +11,8 @@ import useConfirm from '../../lib/useConfirm';
 
 export default function Index({ tenants, filters, properties = [] }) {
     const confirm = useConfirm();
+    const canEdit = usePage().props.auth.user?.can_edit;
+    const canDelete = usePage().props.auth.user?.can_delete;
     const [values, update] = useListFilters('/tenants', {
         q: filters.q || '',
         property: filters.property || '',
@@ -35,11 +37,13 @@ export default function Index({ tenants, filters, properties = [] }) {
                         searchPlaceholder="ابحث عن عقار"
                     />
                 </div>
+                {canEdit ? (
                 <div>
                     <Link href="/tenants/create" className={`${btn} w-full sm:w-auto`}>
                         مستأجر جديد
                     </Link>
                 </div>
+                ) : null}
             </div>
             {tenants.data.length === 0 ? (
                 <Empty title="لا مستأجرين" body="أضف مستأجرًا قبل إنشاء عقد." />
@@ -51,12 +55,15 @@ export default function Index({ tenants, filters, properties = [] }) {
                         const identity = displayEmiratesId(tenant.national_id);
                         const actions = (
                             <>
-                                <Link href={`/tenants/${tenant.id}/edit`} className={btn}>
-                                    تعديل
-                                </Link>
+                                {canEdit ? (
+                                    <Link href={`/tenants/${tenant.id}/edit`} className={btn}>
+                                        تعديل
+                                    </Link>
+                                ) : null}
                                 <Link href={`/tenants/${tenant.id}`} className={btnOutline}>
                                     التفاصيل
                                 </Link>
+                                {canDelete ? (
                                 <button
                                     type="button"
                                     className={btnDanger}
@@ -71,6 +78,7 @@ export default function Index({ tenants, filters, properties = [] }) {
                                 >
                                     حذف
                                 </button>
+                                ) : null}
                             </>
                         );
 
