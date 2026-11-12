@@ -1,0 +1,36 @@
+[package]
+name = "ahmadakram1/rent-manager"
+version = "0.1.4"
+description = "إدارة العقارات والإيجارات"
+exclude = [
+    ".git",
+    ".github",
+    ".env",
+    "node_modules",
+    "tests",
+    "*.sql",
+    "*.dump",
+    "storage/logs",
+    "storage/framework/cache",
+    "storage/framework/sessions",
+    "storage/framework/views",
+    "storage/app/private/signatures",
+    "public/storage",
+    "public/hot",
+]
+
+[dependencies]
+"shira/php" = "8.5.10"
+
+[fs]
+"/app" = "."
+"/config" = "wasmer/php"
+
+[[command]]
+name = "run"
+module = "shira/php:php"
+runner = "wasi"
+
+[command.annotations.wasi]
+main-args = ["-t", "/app/public", "-S", "localhost:8080", "/app/public/router.php"]
+env = ["PHPRC=/config/"]
