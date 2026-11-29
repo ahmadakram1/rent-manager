@@ -17,8 +17,8 @@ use App\Services\ActivityLogger;
 use App\Services\PaymentService;
 use App\Services\ReceiptSignLinkService;
 use App\Support\ArabicDate;
-use App\Support\PayerSignMode;
 use App\Support\LeaseBalances;
+use App\Support\PayerSignMode;
 use App\Support\PropertyScope;
 use Carbon\Carbon;
 use Illuminate\Database\Eloquent\Builder;
@@ -73,7 +73,8 @@ class CollectionController extends Controller
             ->where('due_date', '<', $todayText)
             ->orderBy('due_date')
             ->orderBy('id')
-            ->get();
+            ->paginate(15, ['*'], 'overdue_page')
+            ->withQueryString();
 
         $checks = PropertyScope::checks(Check::query()
             ->with(['payment.tenant', 'payment.unit.property', 'settlements'])
@@ -100,7 +101,13 @@ class CollectionController extends Controller
             ])->all(),
             'due_title' => $this->dueTitle($fromMonth, $toMonth, $year, $currentYear, $currentMonth),
             'due_month' => $dueMonth->map(fn (RentCharge $charge) => $this->chargeRow($charge, $todayText))->values(),
-            'overdue' => $overdue->map(fn (RentCharge $charge) => $this->chargeRow($charge, $todayText))->values(),
+            'overdue' => $overdue->getCollection()->map(fn (RentCharge $charge) => $this->chargeRow($charge, $todayText))->values(),
+            'overdue_page' => [
+                'prev' => $overdue->previousPageUrl(),
+                'next' => $overdue->nextPageUrl(),
+                'current' => $overdue->currentPage(),
+                'last' => $overdue->lastPage(),
+            ],
             'checks' => $checks->map(fn (Check $check) => [
                 'id' => $check->id,
                 'number' => $check->number,

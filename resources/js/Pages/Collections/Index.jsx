@@ -2,6 +2,7 @@ import { Link, router, usePage } from '@inertiajs/react';
 import Empty from '../../Components/Empty';
 import ListTable from '../../Components/ListTable';
 import Money from '../../Components/Money';
+import Pager from '../../Components/Pager';
 import PropertySelect from '../../Components/PropertySelect';
 import AppLayout from '../../Layouts/AppLayout';
 import { formatDate } from '../../lib/format';
@@ -146,7 +147,7 @@ function SelectField({ label, value, options, onChange }) {
     );
 }
 
-export default function Index({ due_month, overdue, checks, filters = {}, properties = [], tenants = [], years = [], months = [], due_title = 'استحقاق هذا الشهر' }) {
+export default function Index({ due_month, overdue, overdue_page = null, checks, filters = {}, properties = [], tenants = [], years = [], months = [], due_title = 'استحقاق هذا الشهر' }) {
     const confirm = useConfirm();
     const canEdit = usePage().props.auth.user?.can_edit;
     const [values, update] = useListFilters('/collections', {
@@ -201,6 +202,7 @@ export default function Index({ due_month, overdue, checks, filters = {}, proper
             <p className="help mb-5">الافتراضي من يناير حتى هذا الشهر. المتأخر يبقى ظاهرًا حتى لو نُسي شهر سابق، سواء كان داخل الفترة أو قبلها.</p>
             <h2 className="mb-2 font-extrabold text-lg md:text-2xl">المتأخرون</h2>
             <ChargeTable items={overdue} empty="لا متأخرات" showDue canEdit={canEdit} />
+            <Pager page={overdue_page} />
             <h2 className="mb-3 mt-5 font-extrabold md:mb-3 md:mt-8 text-lg md:text-2xl">{due_title}</h2>
             <ChargeTable items={due_month} empty="لا مبالغ مستحقة في هذه الفترة" showDue canEdit={canEdit} />
             <h2 id="checks" className="mb-2 mt-5 font-extrabold md:mb-3 md:mt-8 text-lg md:text-2xl">
