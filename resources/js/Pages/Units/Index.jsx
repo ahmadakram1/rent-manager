@@ -17,7 +17,15 @@ export default function Index({ units, filters, properties }) {
     const [values, update] = useListFilters('/units', {
         q: filters.q || '',
         property: filters.property || '',
+        dir: filters.dir === 'desc' ? 'desc' : 'asc',
     });
+    const toggleRowNumber = () => update({ dir: values.dir === 'desc' ? 'asc' : 'desc' });
+    const rowNumberHeading = (
+        <button type="button" className="inline-flex items-center gap-1 text-paper" onClick={toggleRowNumber}>
+            م
+            <span aria-hidden="true">{values.dir === 'desc' ? '↓' : '↑'}</span>
+        </button>
+    );
 
     return (
         <AppLayout title="الوحدات">
@@ -37,21 +45,24 @@ export default function Index({ units, filters, properties }) {
                         placeholder="كل العقارات"
                     />
                 </div>
-                {canEdit ? (
-                <div>
-                    <Link href="/units/create" className={`${btn} w-full sm:w-auto`}>
-                        وحدة جديدة
-                    </Link>
+                <div className="flex flex-wrap items-center gap-2">
+                    {canEdit ? (
+                        <Link href="/units/create" className={`${btn} w-full sm:w-auto`}>
+                            وحدة جديدة
+                        </Link>
+                    ) : null}
                 </div>
-                ) : null}
             </div>
             {units.data.length === 0 ? (
                 <Empty title="لا وحدات" body="أضف وحدة داخل عمارة أو بناية محلات." />
             ) : (
                 <ListTable
                     minWidth="1080px"
-                    columns={['الوحدة', 'العقار', 'النوع', 'الطابق', 'الحالة', 'المستأجر', '']}
-                    rows={units.data.map((unit) => {
+                    columns={[rowNumberHeading, 'الوحدة', 'العقار', 'النوع', 'الطابق', 'الحالة', 'المستأجر', '']}
+                    rows={units.data.map((unit, index) => {
+                        const rowNumber = values.dir === 'desc'
+                            ? (units.total || units.data.length) - ((units.from || 1) - 1) - index
+                            : (units.from || 1) + index;
                         const status = unit.status_label || (unit.occupied ? 'مشغولة' : 'شاغرة');
                         const tenant = unit.tenant || '—';
                         const actions = (
@@ -87,6 +98,7 @@ export default function Index({ units, filters, properties }) {
 
                         return {
                             id: unit.id,
+                            number: rowNumber,
                             primary: unit.label,
                             secondary: unit.property,
                             details: [
@@ -97,6 +109,7 @@ export default function Index({ units, filters, properties }) {
                             ],
                             actions,
                             cells: [
+                                <span className="tabular-nums text-muted">{rowNumber}</span>,
                                 <span className="font-semibold">{unit.label}</span>,
                                 unit.property,
                                 unit.kind_label,

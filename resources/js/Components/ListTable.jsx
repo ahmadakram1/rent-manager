@@ -49,10 +49,10 @@ export default function ListTable({ columns, rows, headClass = 'bg-pine text-pap
 
                                 return (
                                     <th
-                                        key={`${column || 'actions'}-${index}`}
+                                        key={`col-${index}`}
                                         className={`px-4 py-3 text-start font-semibold ${last ? 'sticky end-0 z-20 bg-pine' : ''}`}
                                     >
-                                        {column ? column : <span className="sr-only">إجراءات</span>}
+                                        {column === '' || column == null ? <span className="sr-only">إجراءات</span> : column}
                                     </th>
                                 );
                             })}
@@ -102,7 +102,10 @@ export default function ListTable({ columns, rows, headClass = 'bg-pine text-pap
                         >
                             <Arrow expanded={expanded} />
                             <span className="min-w-0 flex-1">
-                                <span className="block break-words font-semibold text-ink">{row.primary}</span>
+                                <span className="block break-words font-semibold text-ink">
+                                    {row.number != null ? <span className="me-2 tabular-nums text-muted">{row.number}</span> : null}
+                                    {row.primary}
+                                </span>
                                 {row.secondary ? <span className="mt-0.5 block break-words text-sm text-ink/75">{row.secondary}</span> : null}
                             </span>
                         </button>

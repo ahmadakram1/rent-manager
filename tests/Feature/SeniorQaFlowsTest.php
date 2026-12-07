@@ -44,6 +44,53 @@ class SeniorQaFlowsTest extends TestCase
         parent::tearDown();
     }
 
+    public function test_unit_list_exposes_row_number_start(): void
+    {
+        $admin = User::factory()->create(['is_admin' => true]);
+        $property = Property::query()->create([
+            'name' => 'عمارة الترقيم',
+            'kind' => PropertyKind::Building->value,
+            'emirate' => 'sharjah',
+            'city' => 'الشارقة',
+            'area' => 'النهدة',
+            'plot_number' => '1',
+            'address' => 'شارع 1',
+        ]);
+
+        foreach (range(1, 16) as $number) {
+            Unit::query()->create([
+                'property_id' => $property->id,
+                'label' => (string) $number,
+                'kind' => UnitKind::Apartment->value,
+            ]);
+        }
+
+        $this->actingAs($admin)
+            ->get('/units')
+            ->assertOk()
+            ->assertInertia(fn (Assert $page) => $page
+                ->where('units.from', 1)
+                ->where('units.total', 16)
+                ->where('units.data.0.label', '1')
+                ->has('units.data', 15));
+
+        $this->actingAs($admin)
+            ->get('/units?page=2')
+            ->assertOk()
+            ->assertInertia(fn (Assert $page) => $page
+                ->where('units.from', 16)
+                ->where('units.data.0.label', '9'));
+
+        $this->actingAs($admin)
+            ->get('/units?dir=desc')
+            ->assertOk()
+            ->assertInertia(fn (Assert $page) => $page
+                ->where('units.from', 1)
+                ->where('units.total', 16)
+                ->where('units.data.0.label', '9')
+                ->where('filters.dir', 'desc'));
+    }
+
     public function test_search_and_pagination_work_on_lists(): void
     {
         $admin = User::factory()->create(['is_admin' => true]);

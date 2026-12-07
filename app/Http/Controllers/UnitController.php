@@ -21,6 +21,7 @@ class UnitController extends Controller
     {
         $term = trim($request->string('q')->toString());
         $propertyId = PropertyScope::requested($request->integer('property') ?: null);
+        $direction = $request->string('dir')->toString() === 'desc' ? 'desc' : 'asc';
 
         $units = PropertyScope::units(Unit::query())
             ->with(['property', 'leases' => fn ($query) => $query->where('status', 'active')->with('tenant')])
@@ -32,13 +33,14 @@ class UnitController extends Controller
                         ->orWhereHas('property', fn ($property) => $property->where('name', 'like', $like));
                 });
             })
-            ->orderBy('property_id')
-            ->orderBy('label')
+            ->orderBy('property_id', $direction)
+            ->orderBy('label', $direction)
+            ->orderBy('id', $direction)
             ->paginate(15)
             ->withQueryString();
 
         return Inertia::render('Units/Index', [
-            'filters' => ['q' => $term, 'property' => $propertyId ?: null],
+            'filters' => ['q' => $term, 'property' => $propertyId ?: null, 'dir' => $direction],
             'properties' => PropertyScope::properties(Property::query())->orderBy('name')->get(['id', 'name']),
             'units' => [
                 'data' => $units->getCollection()->map(function (Unit $unit) {
@@ -55,6 +57,8 @@ class UnitController extends Controller
                         'tenant' => $lease?->tenant?->name,
                     ];
                 })->values(),
+                'from' => $units->firstItem() ?? 1,
+                'total' => $units->total(),
                 'prev' => $units->previousPageUrl(),
                 'next' => $units->nextPageUrl(),
                 'current' => $units->currentPage(),
