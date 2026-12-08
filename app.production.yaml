@@ -1,0 +1,43 @@
+kind: wasmer.io/App.v0
+owner: ak_64
+name: rent-manager-pro
+package: .
+debug: false
+redirect:
+  force_https: true
+scaling:
+  mode: single_concurrency
+locality:
+  regions:
+    - fr-roub1
+env:
+  APP_ENV: production
+  APP_DEBUG: "false"
+  APP_NAME: "إدارة الإيجارات"
+  APP_TIMEZONE: Asia/Dubai
+  APP_LOCALE: ar
+  APP_FALLBACK_LOCALE: ar
+  APP_URL: https://rent-manager-pro.wasmer.app
+  LOG_CHANNEL: errorlog
+  LOG_LEVEL: error
+  DB_CONNECTION: mysql
+  SESSION_DRIVER: database
+  SESSION_LIFETIME: "120"
+  SESSION_ENCRYPT: "true"
+  SESSION_SECURE_COOKIE: "true"
+  SESSION_HTTP_ONLY: "true"
+  SESSION_SAME_SITE: lax
+  QUEUE_CONNECTION: sync
+  CACHE_STORE: file
+  FILESYSTEM_DISK: local
+  MAIL_MAILER: log
+  CURRENCY_LABEL: درهم
+  MYSQL_ATTR_SSL_VERIFY_SERVER_CERT: "false"
+  WASMER_AUTO_MIGRATE: "true"
+volumes:
+  - name: storage
+    mount: /app/storage
+capabilities:
+  database:
+    engine: mysql
+app_id: da_KWgIvtQUowvX
